@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "cinematv:block/mirror_panel"
+  },
+  "facing=east": {
+   "model": "cinematv:block/mirror_panel",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "cinematv:block/mirror_panel",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "cinematv:block/mirror_panel",
+   "y": 270
+  }
+ }
+}

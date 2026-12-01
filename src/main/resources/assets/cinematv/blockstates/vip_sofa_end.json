@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "cinematv:block/vip_sofa_end"
+  },
+  "facing=east": {
+   "model": "cinematv:block/vip_sofa_end",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "cinematv:block/vip_sofa_end",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "cinematv:block/vip_sofa_end",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,5 @@
+{
+  "sources": [
+    { "type": "single", "resource": "cinematv:particle/confetti", "sprite": "cinematv:confetti" }
+  ]
+}

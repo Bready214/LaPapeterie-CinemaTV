@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "cinematv:block/urinal"
+  },
+  "facing=east": {
+   "model": "cinematv:block/urinal",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "cinematv:block/urinal",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "cinematv:block/urinal",
+   "y": 270
+  }
+ }
+}

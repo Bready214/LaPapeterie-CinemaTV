@@ -1,0 +1,51 @@
+package com.cinematv.client;
+
+import com.cinematv.CinemaTV;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+
+public final class ClientSetup {
+    public static void init(IEventBus modBus) {
+        ChromiumSetup.apply(); // avant que MCEF ne démarre Chromium
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
+                {
+            e.registerBlockEntityRenderer(CinemaTV.SCREEN_BE.get(), ScreenRenderer::new);
+            e.registerBlockEntityRenderer(CinemaTV.VIDEO_SCREEN_BE.get(), VideoScreenRenderer::new);
+            e.registerBlockEntityRenderer(CinemaTV.STAGE_LIGHT_BE.get(), StageLightRenderer::new);
+            e.registerBlockEntityRenderer(CinemaTV.CLUB_BE.get(), ClubDeviceRenderer::new);
+            e.registerEntityRenderer(CinemaTV.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        });
+
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
+            if (e.phase == TickEvent.Phase.END) {
+                BrowserManager.get().tick();
+                BroadcastManager.get().tick();
+                com.cinematv.client.audio.AudioPlanner.tick();
+                MediaCache.get().tick();
+            }
+        });
+        // La capture d'image de diffusion doit se faire sur le fil de rendu (contexte OpenGL).
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.RenderTickEvent e) -> {
+            if (e.phase == TickEvent.Phase.START) BroadcastManager.get().captureTick();
+        });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.ViewportEvent.ComputeFov e) -> {
+            Double fov = com.cinematv.client.gui.CameraViewScreen.activeFov;
+            if (fov != null) e.setFOV(fov);
+        });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.RenderHandEvent e) -> {
+            if (com.cinematv.client.gui.CameraViewScreen.activeFov != null) e.setCanceled(true);
+        });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.RenderGuiOverlayEvent.Pre e) -> {
+            if (com.cinematv.client.gui.CameraViewScreen.activeFov != null) e.setCanceled(true);
+        });
+        MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+            BrowserManager.get().closeAll();
+            BroadcastManager.get().clear();
+        });
+    }
+
+    private ClientSetup() {}
+}

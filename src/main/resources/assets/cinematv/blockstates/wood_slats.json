@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "cinematv:block/wood_slats"
+  },
+  "facing=east": {
+   "model": "cinematv:block/wood_slats",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "cinematv:block/wood_slats",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "cinematv:block/wood_slats",
+   "y": 270
+  }
+ }
+}

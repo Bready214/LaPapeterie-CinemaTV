@@ -1,0 +1,40 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''${mod_description}'''
+
+[[dependencies.${mod_id}]]
+    modId="forge"
+    mandatory=true
+    versionRange="${forge_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Le navigateur n'est nécessaire que côté client (le serveur n'en a pas besoin).
+[[dependencies.${mod_id}]]
+    modId="mcef"
+    mandatory=true
+    versionRange="[2.1.6-1.20.1,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Micro : la voix passe par Simple Voice Chat (facultatif : sans lui, le micro est juste un objet).
+[[dependencies.${mod_id}]]
+    modId="voicechat"
+    mandatory=false
+    versionRange="[1.20.1-2.5.0,)"
+    ordering="NONE"
+    side="BOTH"

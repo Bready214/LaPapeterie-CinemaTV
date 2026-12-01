@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "cinematv:block/cinema_seat"
+  },
+  "facing=east": {
+   "model": "cinematv:block/cinema_seat",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "cinematv:block/cinema_seat",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "cinematv:block/cinema_seat",
+   "y": 270
+  }
+ }
+}

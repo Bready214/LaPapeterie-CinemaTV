@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "cinematv:block/truss"
+  },
+  "axis=z": {
+   "model": "cinematv:block/truss",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "cinematv:block/truss",
+   "x": 90,
+   "y": 90
+  }
+ }
+}
