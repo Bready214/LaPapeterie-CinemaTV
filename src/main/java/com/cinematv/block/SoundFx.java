@@ -21,10 +21,14 @@ public final class SoundFx {
     public int muffle;
     /** Gain 0..200 %. */
     public int gain = 100;
+    /** Autotune (0 = coupé .. 100 = correction instantanée). */
+    public int autotune;
+    /** Hauteur de la voix en demi-tons (-12..+12). */
+    public int pitch;
 
     public boolean isNeutral() {
         for (int v : eq) if (v != 0) return false;
-        return filter == 0 && echo == 0 && reverb == 0 && muffle == 0 && gain == 100;
+        return filter == 0 && echo == 0 && reverb == 0 && muffle == 0 && gain == 100 && autotune == 0 && pitch == 0;
     }
 
     public void copyFrom(SoundFx o) {
@@ -35,6 +39,8 @@ public final class SoundFx {
         reverb = o.reverb;
         muffle = o.muffle;
         gain = o.gain;
+        autotune = o.autotune;
+        pitch = o.pitch;
     }
 
     public void clamp() {
@@ -45,6 +51,8 @@ public final class SoundFx {
         reverb = Mth.clamp(reverb, 0, 100);
         muffle = Mth.clamp(muffle, 0, 100);
         gain = Mth.clamp(gain, 0, 200);
+        autotune = Mth.clamp(autotune, 0, 100);
+        pitch = Mth.clamp(pitch, -12, 12);
     }
 
     public CompoundTag save() {
@@ -56,6 +64,8 @@ public final class SoundFx {
         t.putInt("Rev", reverb);
         t.putInt("Muf", muffle);
         t.putInt("Gain", gain);
+        t.putInt("Tune", autotune);
+        t.putInt("Pitch", pitch);
         return t;
     }
 
@@ -68,6 +78,8 @@ public final class SoundFx {
         reverb = t.getInt("Rev");
         muffle = t.getInt("Muf");
         gain = t.contains("Gain") ? t.getInt("Gain") : 100;
+        autotune = t.getInt("Tune");
+        pitch = t.getInt("Pitch");
         clamp();
     }
 
@@ -79,6 +91,8 @@ public final class SoundFx {
         buf.writeVarInt(reverb);
         buf.writeVarInt(muffle);
         buf.writeVarInt(gain);
+        buf.writeVarInt(autotune);
+        buf.writeVarInt(pitch + 12);
     }
 
     public static SoundFx read(FriendlyByteBuf buf) {
@@ -91,6 +105,8 @@ public final class SoundFx {
         f.reverb = buf.readVarInt();
         f.muffle = buf.readVarInt();
         f.gain = buf.readVarInt();
+        f.autotune = buf.readVarInt();
+        f.pitch = buf.readVarInt() - 12;
         f.clamp();
         return f;
     }

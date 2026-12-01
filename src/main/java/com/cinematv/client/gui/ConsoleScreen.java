@@ -381,6 +381,13 @@ public class ConsoleScreen extends Screen {
             return;
         }
         if (isScreen(ref)) return; // que des écrans : seulement allumer / éteindre
+        if (group.size() == 1 && state(ref).getBlock() instanceof ClubDeviceBlock djb && djb.kind == ClubDeviceBlock.Kind.DJ_BOOTH) {
+            section("MICRO", y);
+            y += 11;
+            panelWidget(Button.builder(Component.literal("Réglages du micro…"),
+                    b -> minecraft.setScreen(new MicSettingsScreen(this, ref))).bounds(x, y, w, 20).build());
+            y += 26;
+        }
         BlockState st = state(ref);
         boolean onlySpeakers = group.stream().allMatch(p -> speaker(p) != null);
         if (!onlySpeakers) {

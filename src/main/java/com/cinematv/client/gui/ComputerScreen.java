@@ -44,7 +44,8 @@ public class ComputerScreen extends Screen {
             new App("LUMIÈRES", "☀", 0xFFFFB300, "Lyres, lasers, strobos, boules, néons, LED",
                     kinds(LIGHTS).or(be -> be.getBlockState().getBlock() instanceof StageLightBlock)),
             new App("SON", "♪", 0xFF29B6F6, "Toutes les enceintes et leurs zones",
-                    be -> be.getBlockState().getBlock() instanceof ClubDeviceBlock b && b.kind.isSpeaker()),
+                    be -> be.getBlockState().getBlock() instanceof ClubDeviceBlock b
+                            && (b.kind.isSpeaker() || b.kind == ClubDeviceBlock.Kind.DJ_BOOTH)),
             new App("ÉCRANS", "▣", 0xFF66BB6A, "SmartScreens et Screens", be -> be instanceof ScreenBlockEntity || be instanceof com.cinematv.block.VideoScreenBlockEntity),
             new App("EFFETS", "✦", 0xFFAB47BC, "Fumée, confettis, flammes, pyro, CO2", kinds(EFFECTS)),
             new App("CAMÉRAS", "◉", 0xFFE53935, "Caméras de surveillance et moniteurs", kinds(CAMERAS)),

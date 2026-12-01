@@ -105,7 +105,10 @@ public class CinemaTV {
 
     static {
         for (DecorBlock.Kind kind : DecorBlock.Kind.values()) {
-            RegistryObject<Block> block = BLOCKS.register(kind.id, () -> new DecorBlock(kind,
+            RegistryObject<Block> block = BLOCKS.register(kind.id, () -> kind == DecorBlock.Kind.VIP_SOFA || kind == DecorBlock.Kind.VIP_SOFA_END
+                    ? new com.cinematv.block.VipSofaBlock(kind, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.8f)
+                            .sound(SoundType.WOOL).noOcclusion())
+                    : new DecorBlock(kind,
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.WOOD)
                             .strength(0.8f)
@@ -155,6 +158,13 @@ public class CinemaTV {
             () -> new BlockItem(TICKET_SCANNER.get(), new Item.Properties()));
     public static final RegistryObject<Item> MICROPHONE = ITEMS.register("microphone",
             () -> new com.cinematv.item.MicrophoneItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> HEADSET = ITEMS.register("headset",
+            () -> new com.cinematv.item.HeadsetItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Block> MIC_STAND = BLOCKS.register("mic_stand",
+            () -> new com.cinematv.block.MicStandBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(1f).sound(SoundType.METAL).noOcclusion()));
+    public static final RegistryObject<Item> MIC_STAND_ITEM = ITEMS.register("mic_stand",
+            () -> new BlockItem(MIC_STAND.get(), new Item.Properties()));
     public static final RegistryObject<Item> SOUND_TOOL = ITEMS.register("sound_tool",
             () -> new com.cinematv.item.SoundToolItem(new Item.Properties().stacksTo(1)));
 
@@ -191,6 +201,8 @@ public class CinemaTV {
                 out.accept(CONFIG_TOOL.get());
                 out.accept(SOUND_TOOL.get());
                 out.accept(MICROPHONE.get());
+                out.accept(MIC_STAND_ITEM.get());
+                out.accept(HEADSET.get());
                 out.accept(TICKET_MACHINE_ITEM.get());
                 out.accept(TICKET_SCANNER_ITEM.get());
                 out.accept(ENTRY_TICKET.get());

@@ -16,6 +16,7 @@ public final class FxChain {
     private final Biquad filter = new Biquad(), muffle = new Biquad(), muffle2 = new Biquad();
     private final Echo echo;
     private final Reverb reverb;
+    private final Autotune autotune;
     private float gain = 1, gainTarget = 1;
 
     public FxChain(float sampleRate) {
@@ -23,6 +24,7 @@ public final class FxChain {
         for (int i = 0; i < 5; i++) eq[i] = new Biquad();
         echo = new Echo(sampleRate);
         reverb = new Reverb(sampleRate);
+        autotune = new Autotune(sampleRate);
     }
 
     public void configure(SoundFx fx) {
@@ -48,11 +50,14 @@ public final class FxChain {
         }
         echo.configure(fx.echo / 100f, fx.echoMs);
         reverb.configure(fx.reverb / 100f);
+        autotune.setStrength(fx.autotune);
+        autotune.setPitch(fx.pitch);
         gainTarget = fx.gain / 100f;
     }
 
     /** Traite un bloc stéréo entrelacé en place. */
     public void process(float[] buf, int frames) {
+        if (autotune.active()) autotune.process(buf, frames); // avant les autres effets
         for (Biquad b : eq) b.process(buf, frames);
         filter.process(buf, frames);
         muffle.process(buf, frames);

@@ -540,6 +540,8 @@ def states_items_loot():
     for n in CLUB:
         write(os.path.join(A, 'blockstates', n + '.json'), club_multipart(n))
     for n in DECOR:
+        if n in ('vip_sofa', 'vip_sofa_end'):
+            continue  # canapés modulaires : états multipart écrits à part (raccords, coins, accoudoirs)
         write(os.path.join(A, 'blockstates', n + '.json'), {'variants': facing_variants(n)})
     write(os.path.join(A, 'blockstates', 'ticket_machine.json'), {'variants': facing_variants('ticket_machine')})
     v = {}

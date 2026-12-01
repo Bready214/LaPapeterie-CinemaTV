@@ -24,6 +24,16 @@ import java.util.Map;
 public final class AudioPlanner {
     private static final double FALLBACK_RANGE = 48;
     private static final SoundFx NEUTRAL = new SoundFx();
+    /** Voie micro : léger écho + un peu de réverbe, comme une vraie sono. */
+    private static final SoundFx MIC_FX = new SoundFx();
+
+    static {
+        MIC_FX.echo = 22;
+        MIC_FX.echoMs = 210;
+        MIC_FX.reverb = 18;
+        MIC_FX.eq[0] = -6; // coupe un peu le grave (souffle, bruits de manipulation)
+        MIC_FX.eq[3] = 3;  // présence de la voix
+    }
 
     private static final Map<BlockPos, BrowserManager.Entry> MIXES = new HashMap<>();
     private static volatile List<BlockPos> ACTIVE = List.of();
@@ -122,11 +132,11 @@ public final class AudioPlanner {
             float g = s.isPowered() ? s.getVolume() / 100f : 0f;
             // voie 4 = micro (voix d'un joueur, via Simple Voice Chat)
             sources.put(pos.immutable(), new Source(pos.immutable(), new int[]{0, 4}, new float[]{g, 1f},
-                    new SoundFx[]{s.soundFx(), NEUTRAL}));
+                    new SoundFx[]{s.soundFx(), MIC_FX}));
         } else if (be instanceof ClubDeviceBlockEntity dj && dj.kind() == ClubDeviceBlock.Kind.DJ_BOOTH) {
             sources.put(pos.immutable(), new Source(pos.immutable(), new int[]{1, 2, 4},
                     new float[]{dj.decks[0].crossGain(), dj.decks[1].crossGain(), 1f},
-                    new SoundFx[]{dj.deckFx[0], dj.deckFx[1], NEUTRAL}));
+                    new SoundFx[]{dj.deckFx[0], dj.deckFx[1], dj.micFx}));
         }
     }
 

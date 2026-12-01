@@ -25,6 +25,7 @@ public final class ClientSetup {
                 BroadcastManager.get().tick();
                 com.cinematv.client.audio.AudioPlanner.tick();
                 MediaCache.get().tick();
+                MicClient.tick();
             }
         });
         // La capture d'image de diffusion doit se faire sur le fil de rendu (contexte OpenGL).
@@ -40,6 +41,24 @@ public final class ClientSetup {
         });
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.RenderGuiOverlayEvent.Pre e) -> {
             if (com.cinematv.client.gui.CameraViewScreen.activeFov != null) e.setCanceled(true);
+        });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.MovementInputUpdateEvent e) -> {
+            var p = e.getEntity();
+            if (com.cinematv.item.MicrophoneItem.talking(p) && !p.isPassenger()) {
+                e.getInput().leftImpulse *= 5f;    // compense le x0,2 appliqué juste après
+                e.getInput().forwardImpulse *= 5f;
+            }
+        });
+        // Clic gauche avec le micro : on le tend vers la foule au lieu de frapper / casser
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered e) -> {
+            var p = net.minecraft.client.Minecraft.getInstance().player;
+            if (e.isAttack() && p != null && p.getMainHandItem().getItem() instanceof com.cinematv.item.MicrophoneItem) {
+                e.setCanceled(true);
+                e.setSwingHand(false);
+            }
+        });
+        MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+            com.cinematv.item.MicrophoneItem.CROWD.clear();
         });
         MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             BrowserManager.get().closeAll();

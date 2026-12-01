@@ -49,6 +49,11 @@ public class VoiceMicPlugin implements VoicechatPlugin {
         if (event.getSenderConnection() == null || api == null) return;
         UUID id = event.getSenderConnection().getPlayer().getUuid();
         BlockPos target = MicRouter.TARGET.get(id);
+        boolean crowd = false;
+        if (target == null) {
+            target = MicRouter.CROWD_TARGET.get(id); // dans la foule, devant un micro tendu
+            crowd = target != null;
+        }
         if (target == null) {
             OpusDecoder d = decoders.remove(id);
             if (d != null) d.close();
@@ -58,16 +63,16 @@ public class VoiceMicPlugin implements VoicechatPlugin {
         OpusDecoder dec = decoders.computeIfAbsent(id, k -> api.createDecoder());
         if (opus == null || opus.length == 0) {
             dec.resetState(); // fin de prise de parole
-            event.cancel();
+            if (!crowd) event.cancel();
             return;
         }
         short[] pcm = dec.decode(opus);
-        event.cancel(); // la voix ne passe plus que par les enceintes
+        if (!crowd) event.cancel(); // le chanteur : sa voix ne passe plus que par les enceintes (la foule garde sa voix normale)
         if (pcm == null || pcm.length == 0) return;
         int frames = pcm.length;
         float[] stereo = new float[frames * 2];
         for (int i = 0; i < frames; i++) {
-            float v = pcm[i] / 32768f * 1.4f; // un peu de gain, comme une table de mixage
+            float v = pcm[i] / 32768f * (crowd ? 1.1f : 1.4f); // un peu de gain, comme une table de mixage
             stereo[i * 2] = v;
             stereo[i * 2 + 1] = v;
         }

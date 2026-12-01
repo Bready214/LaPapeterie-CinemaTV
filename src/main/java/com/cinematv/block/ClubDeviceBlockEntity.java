@@ -31,6 +31,25 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
 
     // ---- Table DJ : niveau de fumée et d'UV pilotés depuis la table (0 = les machines suivent leur propre mode)
     public int smokeLevel, uvLevel;
+    /** Réglages du micro de la table (volume, EQ, écho, réverbe). */
+    public final SoundFx micFx = defaultMicFx();
+
+    public static SoundFx defaultMicFx() {
+        SoundFx f = new SoundFx();
+        f.echo = 22;
+        f.echoMs = 210;
+        f.reverb = 18;
+        f.eq[0] = -6;
+        f.eq[3] = 3;
+        return f;
+    }
+
+    public void setMicFx(SoundFx fx) {
+        micFx.copyFrom(fx);
+        micFx.clamp();
+        setChanged();
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
     /** Strobos allumés en continu depuis la table (jusqu'au prochain clic sur STROBO). */
     public boolean strobeHold;
 
@@ -324,6 +343,7 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
             tag.putInt("Cross", crossfader);
             tag.putInt("Smoke", smokeLevel);
             tag.putInt("Uv", uvLevel);
+            tag.put("MicFx", micFx.save());
             tag.putBoolean("Strobe", strobeHold);
             tag.putInt("SmokeR", smokeRange);
             tag.putInt("ScrDeck", screenDeck);
@@ -382,6 +402,7 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
             crossfader = Mth.clamp(tag.getInt("Cross"), 0, 100);
             smokeLevel = Mth.clamp(tag.getInt("Smoke"), 0, 100);
             uvLevel = Mth.clamp(tag.getInt("Uv"), 0, 100);
+            if (tag.contains("MicFx")) micFx.load(tag.getCompound("MicFx"));
             strobeHold = tag.getBoolean("Strobe");
             smokeRange = tag.contains("SmokeR") ? Mth.clamp(tag.getInt("SmokeR"), 2, 32) : 10;
             screenDeck = tag.contains("ScrDeck") ? Mth.clamp(tag.getInt("ScrDeck"), 0, 2) : 2;

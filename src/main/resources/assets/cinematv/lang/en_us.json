@@ -57,5 +57,7 @@
  "block.cinematv.ticket_scanner": "Ticket Scanner",
  "item.cinematv.entry_ticket": "Entry Ticket",
  "block.cinematv.neon_logo": "Neon Logo",
- "item.cinematv.microphone": "Microphone"
+ "item.cinematv.microphone": "Microphone",
+ "block.cinematv.mic_stand": "Microphone Stand",
+ "item.cinematv.headset": "Headset Microphone"
 }

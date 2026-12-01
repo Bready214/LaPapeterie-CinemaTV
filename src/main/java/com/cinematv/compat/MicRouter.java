@@ -3,6 +3,7 @@ package com.cinematv.compat;
 import com.cinematv.block.ClubDeviceBlock;
 import com.cinematv.block.ClubDeviceBlockEntity;
 import com.cinematv.block.ScreenBlockEntity;
+import com.cinematv.item.MicLink;
 import com.cinematv.item.MicrophoneItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -25,22 +26,83 @@ public final class MicRouter {
     public static final Map<UUID, BlockPos> TARGET = new ConcurrentHashMap<>();
     /** Position du joueur (pour envoyer sa voix aux joueurs proches de la source). */
     public static final Map<UUID, ServerPlayer> PLAYERS = new ConcurrentHashMap<>();
+    /** Joueurs de la foule captés par un micro tendu vers eux -> source qui diffuse leur voix. */
+    public static final Map<UUID, BlockPos> CROWD_TARGET = new ConcurrentHashMap<>();
+    private static final double CROWD_RANGE = 14;
     private static int tick;
 
     public static void tick(MinecraftServer server) {
         if (++tick % 10 != 0) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (!MicrophoneItem.talking(p)) {
+            if (!speaking(p)) {
                 TARGET.remove(p.getUUID());
                 continue;
             }
-            BlockPos t = find(p);
+            BlockPos t = target(p);
             if (t == null) TARGET.remove(p.getUUID());
             else TARGET.put(p.getUUID(), t);
             PLAYERS.put(p.getUUID(), p);
         }
+        // Micro tendu vers la foule : tous les joueurs devant lui (cône large, 14 blocs) sont captés
+        java.util.Map<UUID, BlockPos> crowd = new java.util.HashMap<>();
+        for (UUID id : MicrophoneItem.CROWD) {
+            ServerPlayer c = server.getPlayerList().getPlayer(id);
+            if (c == null || !MicrophoneItem.crowd(c)) continue;
+            BlockPos t = MicLink.validBooth(c.getMainHandItem(), c.level());
+            if (t == null) continue;
+            net.minecraft.world.phys.Vec3 look = c.getLookAngle(), eye = c.getEyePosition();
+            for (ServerPlayer x : c.serverLevel().players()) {
+                if (x == c) continue;
+                net.minecraft.world.phys.Vec3 v = x.getEyePosition().subtract(eye);
+                double d = v.length();
+                if (d > CROWD_RANGE || d < 0.5) continue;
+                if (look.dot(v.scale(1 / d)) < 0.35) continue; // pas devant le micro
+                crowd.put(x.getUUID(), t);
+                PLAYERS.put(x.getUUID(), x);
+            }
+        }
+        CROWD_TARGET.keySet().retainAll(crowd.keySet());
+        CROWD_TARGET.putAll(crowd);
+        MicrophoneItem.CROWD.removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         TARGET.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
-        PLAYERS.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+        PLAYERS.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null
+                || !TARGET.containsKey(id) && !CROWD_TARGET.containsKey(id));
+    }
+
+    /** Micro en main (clic droit maintenu), oreillette portée, ou visage devant un pied de micro équipé. */
+    public static boolean speaking(ServerPlayer p) {
+        if (MicrophoneItem.talking(p) || com.cinematv.item.HeadsetItem.worn(p)) return true;
+        var level = p.serverLevel();
+        net.minecraft.world.phys.Vec3 eye = p.getEyePosition();
+        BlockPos feet = p.blockPosition();
+        BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                for (int dy = -2; dy <= 1; dy++) {
+                    q.set(feet.getX() + dx, feet.getY() + dy, feet.getZ() + dz);
+                    var st = level.getBlockState(q);
+                    if (!(st.getBlock() instanceof com.cinematv.block.MicStandBlock) || !st.getValue(com.cinematv.block.MicStandBlock.HAS_MIC)) continue;
+                    net.minecraft.world.phys.Vec3 mic = com.cinematv.block.MicStandBlock.micPos(q, st);
+                    net.minecraft.world.phys.Vec3 to = eye.subtract(mic);
+                    var f = st.getValue(com.cinematv.block.MicStandBlock.FACING);
+                    double front = to.x * f.getStepX() + to.z * f.getStepZ(); // > 0 : devant le micro
+                    if (to.lengthSqr() < 2.0 * 2.0 && front > -0.2) return true; // jusqu'à 2 blocs devant
+
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Table qui diffuse la voix : celle liée au micro tenu / à l'oreillette, ou la plus proche pour un pied de micro. */
+    private static BlockPos target(ServerPlayer p) {
+        if (MicrophoneItem.talking(p)) return MicLink.validBooth(p.getUseItem(), p.level());
+        var head = p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+        if (head.getItem() instanceof com.cinematv.item.HeadsetItem) {
+            BlockPos b = MicLink.validBooth(head, p.level());
+            if (b != null) return b;
+        }
+        return find(p);
     }
 
     private static BlockPos find(ServerPlayer p) {

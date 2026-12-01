@@ -94,6 +94,16 @@ public final class ModNetwork {
                 .decoder(TicketMachinePacket::decode)
                 .consumerMainThread(TicketMachinePacket::handle)
                 .add();
+        CHANNEL.messageBuilder(MicCrowdPacket.class, id++)
+                .encoder(MicCrowdPacket::encode)
+                .decoder(MicCrowdPacket::decode)
+                .consumerMainThread(MicCrowdPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(MicSettingsPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(MicSettingsPacket::encode)
+                .decoder(MicSettingsPacket::decode)
+                .consumerMainThread(MicSettingsPacket::handle)
+                .add();
         // Flux de diffusion : client -> serveur (émetteur) puis serveur -> clients (relais), donc bidirectionnel.
         CHANNEL.messageBuilder(BroadcastChunkPacket.class, id++)
                 .encoder(BroadcastChunkPacket::encode)
