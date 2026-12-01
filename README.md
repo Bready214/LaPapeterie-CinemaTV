@@ -1,35 +1,115 @@
-# LaPapeterie - CinemaTV
+<div align="center">
 
-Écrans de cinéma et télévisions avec un OS intégré et un navigateur web.
+# 🎬 La Papeterie — CinemaTV
 
-| | |
-|---|---|
-| Minecraft | 1.20.1 |
-| Loader | Forge 47.x |
-| Version | 1.9.0 |
-| Auteurs | Bready |
+**Construisez votre cinéma ou votre boîte de nuit : écrans, navigateur, DJ, sonorisation, éclairages, effets et microphone.**
 
-## Installation
+![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
+![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
+![Java](https://img.shields.io/badge/Java-17-007396)
+![Version](https://img.shields.io/badge/version-1.9.0-6C5CE7)
 
-1. Installer Minecraft Forge 1.20.1 (47.x).
-2. Télécharger `cinematv-1.9.0.jar` depuis la page [Releases](../../releases/latest).
-3. Placer le jar dans le dossier `mods/` du client et du serveur.
+</div>
 
+---
 
-## Compiler depuis les sources
+## Sommaire
 
-```
+- [Fonctionnalités](#-fonctionnalités)
+- [Prérequis](#-prérequis)
+- [Installation](#-installation)
+- [Prise en main](#-prise-en-main)
+- [Configuration](#-configuration)
+- [Compiler depuis les sources](#-compiler-depuis-les-sources)
+- [La suite La Papeterie](#-la-suite-la-papeterie)
+- [Licence](#-licence)
+
+## ✨ Fonctionnalités
+
+### 📺 Écrans et médias
+- Écrans de cinéma et télévisions avec **OS intégré et navigateur**.
+- Écran vidéo dédié pouvant afficher un flux vidéo lié à une platine DJ.
+- Médiathèque de monde pour importer et partager des images, vidéos et fichiers audio compatibles.
+- Réglages de performance côté client pour les navigateurs et leur distance de chargement.
+
+### 🎧 Son, platine DJ et microphone
+- Platine DJ, enceintes, line arrays, retours de scène et outils de réglage audio.
+- Microphone à main et micro oreillette, intégrables à la table DJ.
+- Réglages du micro : égaliseur, écho, réverbération et autotune.
+- L’intégration de la voix au chat vocal nécessite **Simple Voice Chat**.
+
+### 💡 Éclairage, effets et construction
+- Équipements de scène : lyres, lasers, stroboscopes, boule disco et sols LED.
+- Effets : fumée, flammes, confettis, CO₂, UV et éclairage de plafond.
+- Décor de cinéma, salle de spectacle et bar : sièges, canapés VIP, comptoirs, néons, toilettes et éléments de construction.
+- Caméras, moniteurs, ordinateur de gestion et équipements de billetterie.
+
+## 📦 Prérequis
+
+| Composant | Requis ? | Détail |
+|---|---|---|
+| Minecraft | Oui | 1.20.1 |
+| Minecraft Forge | Oui | 47.x |
+| [MCEF](https://www.curseforge.com/minecraft/mc-mods/mcef) | **Oui, côté client** | Fournit Chromium pour les écrans avec navigateur; version compatible Forge 1.20.1 requise. |
+| [Simple Voice Chat](https://modrepo.de/minecraft/voicechat/overview) | Non | Optionnel; nécessaire aux fonctions de voix du micro. À installer côté client et serveur pour le vocal multijoueur. |
+
+## 📥 Installation
+
+1. Installez Minecraft 1.20.1 avec Forge 47.x.
+2. Téléchargez [`cinematv-1.9.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
+3. Installez CinemaTV côté client et côté serveur en multijoueur.
+4. Installez **MCEF sur chaque client** : il est nécessaire au navigateur intégré.
+5. (Facultatif) Installez Simple Voice Chat côté client et serveur pour utiliser les fonctions vocales du microphone.
+6. Démarrez le jeu; les blocs et objets du mod sont disponibles dans son onglet créatif.
+
+## 🎮 Prise en main
+
+- **Écrans** : placez un écran et interagissez avec lui pour accéder à son interface et à ses fonctions.
+- **Médiathèque** : utilisez l’interface prévue en jeu pour consulter et importer les médias du monde. Les fichiers sont stockés dans `cinematv_media` dans le dossier du monde. Respectez les limites indiquées par le jeu.
+- **Platine DJ et effets** : placez les appareils de son et d’éclairage, puis utilisez les interfaces et outils du mod pour les configurer.
+- **Microphone** : maintenez le clic droit pour parler dans le micro. Le micro oreillette se porte sur la tête. Pour relier un microphone compatible à une table DJ, accroupissez-vous et faites clic droit sur la table.
+- **Objets liés** : les infobulles en jeu indiquent les actions et l’état de liaison disponibles.
+
+## ⚙️ Configuration
+
+CinemaTV propose une configuration **client** dans `config/cinematv-client.toml`, section `[performance]` :
+
+| Option | Défaut | Description |
+|---|---:|---|
+| `maxBrowsers` | 3 | Nombre maximal de navigateurs d’écran actifs simultanément (1–16). |
+| `loadDistance` | 48 blocs | Distance de chargement du navigateur (8–256). |
+| `resolution` | 1280 px | Largeur de rendu du navigateur (320–3840). |
+| `hearingDistance` | 32 blocs | Distance d’écoute audio des écrans (4–256). |
+| `unloadSeconds` | 30 s | Délai avant de fermer un navigateur inutilisé (2–600). |
+
+MCEF et Simple Voice Chat possèdent leurs propres réglages indépendants.
+
+## 🛠️ Compiler depuis les sources
+
+Prérequis : **JDK 17**.
+
+```bash
+# Windows
+./gradlew.bat build
+
+# Linux / macOS
 ./gradlew build
 ```
 
-Le jar est produit dans `build/libs/`. Java 17 requis.
+Le JAR est généré dans `build/libs/`.
 
-## Licence
+## 🧩 La suite La Papeterie
 
-All Rights Reserved
+| Mod | Description |
+|---|---|
+| [ArchitectureCraft](https://github.com/Bready214/LaPapeterie-ArchitectureCraft) | Formes et éléments de construction architecturale. |
+| [ColonyLife](https://github.com/Bready214/LaPapeterie-ColonyLife) | Des citoyens MineColonies avec mémoire et interactions. |
+| [Electricity Age](https://github.com/Bready214/LaPapeterie-Electricity) | Réseaux et machines électriques pour Create. |
+| [FlenixRoads](https://github.com/Bready214/LaPapeterie-FlenixRoads) | Routes et marquages routiers. |
+| [Malisis’ Doors](https://github.com/Bready214/LaPapeterie-MalisisDoors) | Portage 1.20.1 de portes et mécanismes animés. |
+| [MinePhone](https://github.com/Bready214/LaPapeterie-MinePhone) | Téléphone, applications et services en jeu. |
+| [PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Création et personnalisation du personnage. |
 
-## Nouveautés 1.9.0
+## 📄 Licence
 
-- Ajout du micro oreillette et du pied de micro.
-- Réglages audio du microphone : égaliseur, écho, réverbération et autotune.
-- Amélioration de l'intégration du microphone avec la table DJ et le chat vocal.
+Tous droits réservés. Les dépendances tierces (MCEF, Simple Voice Chat) sont distribuées sous leurs propres licences.
