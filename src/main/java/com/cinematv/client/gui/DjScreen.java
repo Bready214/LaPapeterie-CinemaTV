@@ -693,7 +693,7 @@ public class DjScreen extends Screen {
         }
         MCEFBrowser br = activeDeck < 0 || typingUrl() ? null : browser(activeDeck);
         if (br != null) {
-            br.sendKeyPress(key, scan, mods);
+            br.sendKeyPress(Numpad.key(key), Numpad.scan(key, scan), mods);
             return true;
         }
         return super.keyPressed(key, scan, mods);
@@ -703,7 +703,7 @@ public class DjScreen extends Screen {
     public boolean keyReleased(int key, int scan, int mods) {
         MCEFBrowser br = activeDeck < 0 || typingUrl() ? null : browser(activeDeck);
         if (br != null) {
-            br.sendKeyRelease(key, scan, mods);
+            br.sendKeyRelease(Numpad.key(key), Numpad.scan(key, scan), mods);
             return true;
         }
         return super.keyReleased(key, scan, mods);

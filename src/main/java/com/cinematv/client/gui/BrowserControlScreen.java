@@ -190,7 +190,7 @@ public class BrowserControlScreen extends Screen {
         }
         var br = browser();
         if (br != null) {
-            br.sendKeyPress(key, scan, mods);
+            br.sendKeyPress(Numpad.key(key), Numpad.scan(key, scan), mods);
             return true;
         }
         return super.keyPressed(key, scan, mods);
@@ -200,7 +200,7 @@ public class BrowserControlScreen extends Screen {
     public boolean keyReleased(int key, int scan, int mods) {
         var br = browser();
         if (!urlBox.isFocused() && br != null) {
-            br.sendKeyRelease(key, scan, mods);
+            br.sendKeyRelease(Numpad.key(key), Numpad.scan(key, scan), mods);
             return true;
         }
         return super.keyReleased(key, scan, mods);
