@@ -33,6 +33,12 @@ public final class ClientSetup {
                             return c.empty() ? 0f : Math.max(0.13f, Math.min(1f, c.doses.size() / (float) com.cinematv.drink.GlassContents.MAX));
                         });
         }));
+        modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> {
+            for (var b : CinemaTV.BOTTLES.values())
+                net.minecraft.client.renderer.item.ItemProperties.register(b.get(),
+                        new net.minecraft.resources.ResourceLocation(CinemaTV.MODID, "empty"),
+                        (s, l, en, i) -> com.cinematv.drink.BottleItem.empty(s) ? 1f : 0f);
+        }));
         modBus.addListener((net.minecraftforge.client.event.RegisterColorHandlersEvent.Item e) ->
                 e.register((s, layer) -> layer == 0 && !com.cinematv.drink.GlassItem.contents(s).empty() ? 0xFF000000 | com.cinematv.drink.GlassItem.contents(s).color() : -1, CinemaTV.GLASS_ITEM.get(), CinemaTV.FLUTE_ITEM.get()));
 

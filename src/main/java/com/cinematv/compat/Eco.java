@@ -53,7 +53,7 @@ public final class Eco {
     public static String pay(ServerPlayer p, long cents, boolean card, String pin, String label) {
         if (cents <= 0 || p.getAbilities().instabuild) return null;
         if (!present()) return "Le mod La Papeterie - Économie est absent";
-        Object r = card ? call("payByCard", new Class[]{ServerPlayer.class, long.class, String.class, String.class}, p, cents, pin == null ? "" : pin, label)
+        Object r = card ? call("payByCard", new Class[]{ServerPlayer.class, long.class, String.class, String.class}, p, cents, label, pin == null ? "" : pin)
                 : call("payInCash", new Class[]{ServerPlayer.class, long.class}, p, cents);
         if (r == null) return "Paiement impossible";
         if (r.toString().equals("OK")) return null;

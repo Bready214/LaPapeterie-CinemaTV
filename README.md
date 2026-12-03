@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.14.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.15.0-6C5CE7)
 
 </div>
 
@@ -43,7 +43,7 @@
 - Décor de cinéma, salle de spectacle et bar : sièges, canapés VIP, comptoirs, néons, toilettes et éléments de construction.
 - Caméras, moniteurs, ordinateur de gestion et équipements de billetterie.
 
-### 🍸 Nouveautés 1.14.0
+### 🍸 Nouveautés 1.15.0
 - **Caisse du bar remplacée** par la **caisse enregistreuse de La Papeterie - Économie** : dans ses réglages, option **« Boîte de nuit »** et bouton **« Prix du bar… »**. Le barman sert aux prix de cette caisse (le bloc « caisse du bar » est retiré).
 - **Comptoir en angle** : il se raccorde tout seul en coin intérieur ou extérieur, comme un escalier.
 - **Verres et bouteilles en 3D**, ronds, textures 64 × 64. Le verre est transparent, et sa boisson (couleur et hauteur) suit le contenu réel, en main comme dans l'inventaire.

@@ -46,7 +46,7 @@ public class GlassRenderer implements BlockEntityRenderer<GlassBlockEntity> {
     /** Un verre : fond épais, parois translucides et boisson à la bonne hauteur. */
     public static void glass(PoseStack ps, MultiBufferSource buf, float cx, float cz, GlassContents g, int light) {
         VertexConsumer vc = buf.getBuffer(RenderType.translucent());
-        TextureAtlasSprite white = sprite("minecraft:block/white_concrete"), glass = sprite("minecraft:block/white_stained_glass");
+        TextureAtlasSprite white = sprite("minecraft:block/white_concrete");
         float r = 1.8f / 16, h = 5f / 16, base = 0.5f / 16;
         if (!g.empty()) {
             int col = g.color();
@@ -54,24 +54,24 @@ public class GlassRenderer implements BlockEntityRenderer<GlassBlockEntity> {
             float rr = (col >> 16 & 0xFF) / 255f, gg = (col >> 8 & 0xFF) / 255f, bb = (col & 0xFF) / 255f;
             box(ps, vc, white, cx - r + 0.3f / 16, base, cz - r + 0.3f / 16, cx + r - 0.3f / 16, lh, cz + r - 0.3f / 16, rr, gg, bb, 0.85f, light);
         }
-        box(ps, vc, glass, cx - r, 0, cz - r, cx + r, base, cz + r, 0.9f, 0.95f, 1f, 0.55f, light);
-        box(ps, vc, glass, cx - r, 0, cz - r, cx + r, h, cz + r, 0.9f, 0.95f, 1f, 0.28f, light);
+        box(ps, vc, white, cx - r, 0, cz - r, cx + r, base, cz + r, 0.85f, 0.92f, 1f, 0.45f, light);
+        shell(ps, vc, white, cx - r, base, cz - r, cx + r, h, cz + r, 0.85f, 0.93f, 1f, 0.16f, light);
     }
 
     /** Flûte à champagne : pied, tige fine et calice étroit et haut. */
     public static void flute(PoseStack ps, MultiBufferSource buf, float cx, float cz, GlassContents g, int light) {
         VertexConsumer vc = buf.getBuffer(RenderType.translucent());
-        TextureAtlasSprite white = sprite("minecraft:block/white_concrete"), glass = sprite("minecraft:block/white_stained_glass");
-        float p = 1f / 16, foot = 1.3f * p, stem = 0.25f * p, r = 0.9f * p, y0 = 3f * p, h = 8.5f * p;
-        box(ps, vc, glass, cx - foot, 0, cz - foot, cx + foot, 0.25f * p, cz + foot, 0.9f, 0.95f, 1f, 0.6f, light);
-        box(ps, vc, glass, cx - stem, 0.25f * p, cz - stem, cx + stem, y0, cz + stem, 0.9f, 0.95f, 1f, 0.6f, light);
+        TextureAtlasSprite white = sprite("minecraft:block/white_concrete");
+        float p = 1f / 16, foot = 1.3f * p, stem = 0.25f * p, r = 0.9f * p, y0 = 2.2f * p, h = 6.5f * p;
+        box(ps, vc, white, cx - foot, 0, cz - foot, cx + foot, 0.25f * p, cz + foot, 0.9f, 0.95f, 1f, 0.6f, light);
+        box(ps, vc, white, cx - stem, 0.25f * p, cz - stem, cx + stem, y0, cz + stem, 0.9f, 0.95f, 1f, 0.6f, light);
         if (!g.empty()) {
             int col = g.color();
             float lh = y0 + 0.2f * p + (h - y0 - 0.8f * p) * g.doses.size() / GlassContents.MAX;
             box(ps, vc, white, cx - r + 0.2f * p, y0 + 0.2f * p, cz - r + 0.2f * p, cx + r - 0.2f * p, lh, cz + r - 0.2f * p,
                     (col >> 16 & 0xFF) / 255f, (col >> 8 & 0xFF) / 255f, (col & 0xFF) / 255f, 0.8f, light);
         }
-        box(ps, vc, glass, cx - r, y0, cz - r, cx + r, h, cz + r, 0.9f, 0.95f, 1f, 0.28f, light);
+        shell(ps, vc, white, cx - r, y0, cz - r, cx + r, h, cz + r, 0.85f, 0.93f, 1f, 0.16f, light);
     }
 
     /** Objet debout (bouteille) : son modèle 3D rond, posé par le bas. */
@@ -83,6 +83,25 @@ public class GlassRenderer implements BlockEntityRenderer<GlassBlockEntity> {
         ps.scale(size * 1.6f, size * 1.6f, size * 1.6f);
         ir.renderStatic(st, net.minecraft.world.item.ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, ps, buf, level, 0);
         ps.popPose();
+    }
+
+    /** Parois seules (sans dessus), visibles de l'extérieur et de l'intérieur : vraiment transparent. */
+    private static void shell(PoseStack ps, VertexConsumer vc, TextureAtlasSprite s, float x0, float y0, float z0, float x1, float y1, float z1,
+                              float r, float g, float b, float a, int light) {
+        Matrix4f m = ps.last().pose();
+        Matrix3f nm = ps.last().normal();
+        float u0 = s.getU0(), u1 = s.getU1(), v0 = s.getV0(), v1 = s.getV1();
+        float[][] w = {{x0, z0, x1, z0, 0, -1}, {x1, z1, x0, z1, 0, 1}, {x0, z1, x0, z0, -1, 0}, {x1, z0, x1, z1, 1, 0}};
+        for (float[] q : w) {
+            quad(vc, m, nm, s, q[0], y0, q[1], q[0], y1, q[1], q[2], y1, q[3], q[2], y0, q[3], q[4], 0, q[5], r, g, b, a, light, u0, u1, v0, v1);
+            quad(vc, m, nm, s, q[2], y0, q[3], q[2], y1, q[3], q[0], y1, q[1], q[0], y0, q[1], -q[4], 0, -q[5], r, g, b, a, light, u0, u1, v0, v1);
+        }
+        // liseré du bord
+        float t = 0.15f / 16;
+        box(ps, vc, s, x0, y1 - t, z0, x1, y1, z0 + t, 1, 1, 1, 0.5f, light);
+        box(ps, vc, s, x0, y1 - t, z1 - t, x1, y1, z1, 1, 1, 1, 0.5f, light);
+        box(ps, vc, s, x0, y1 - t, z0, x0 + t, y1, z1, 1, 1, 1, 0.5f, light);
+        box(ps, vc, s, x1 - t, y1 - t, z0, x1, y1, z1, 1, 1, 1, 0.5f, light);
     }
 
     private static void box(PoseStack ps, VertexConsumer vc, TextureAtlasSprite s, float x0, float y0, float z0, float x1, float y1, float z1,

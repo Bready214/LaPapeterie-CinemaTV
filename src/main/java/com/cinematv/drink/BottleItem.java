@@ -32,6 +32,10 @@ public class BottleItem extends Item {
         var pos = ctx.getClickedPos();
         if (!(level.getBlockEntity(pos) instanceof GlassBlockEntity) && ctx.getClickedFace() == net.minecraft.core.Direction.UP
                 && level.getBlockEntity(pos.above()) instanceof GlassBlockEntity) pos = pos.above();
+        if (empty(ctx.getItemInHand()) && level.getBlockEntity(pos) instanceof GlassBlockEntity) {
+            if (ctx.getPlayer() != null && !level.isClientSide) ctx.getPlayer().displayClientMessage(Component.literal("La bouteille est vide"), true);
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (level.getBlockEntity(pos) instanceof GlassBlockEntity be) {
             int i = be.nearest(ctx.getClickLocation(), false);
             if (i >= 0 && be.isGlass(i)) {
@@ -55,6 +59,10 @@ public class BottleItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
         // Verre tenu dans l'autre main
+        if (empty(p.getItemInHand(hand))) {
+            if (!level.isClientSide) p.displayClientMessage(Component.literal("La bouteille est vide"), true);
+            return InteractionResultHolder.fail(p.getItemInHand(hand));
+        }
         InteractionHand other = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         ItemStack glass = p.getItemInHand(other);
         if (!(glass.getItem() instanceof GlassItem)) {
@@ -97,29 +105,31 @@ public class BottleItem extends Item {
             GlassContents c = new GlassContents();
             c.doses.add(drink);
             Drunk.drank(p, c);
-            if (!p.getAbilities().instabuild) {
-                s.setDamageValue(s.getDamageValue() + 1);
-                if (s.getDamageValue() >= s.getMaxDamage()) return new ItemStack(Items.GLASS_BOTTLE);
-            }
+            // Une gorgée = un verre en moins (aussi en créatif) ; vide, la bouteille reste (vide).
+            s.setDamageValue(Math.min(s.getMaxDamage(), s.getDamageValue() + 1));
         }
         return s;
     }
 
     private static void pour(Level level, Player p, ItemStack bottle, InteractionHand hand) {
-        if (p == null || p.getAbilities().instabuild) return;
-        bottle.setDamageValue(bottle.getDamageValue() + 1);
-        if (bottle.getDamageValue() >= bottle.getMaxDamage()) {
-            p.setItemInHand(hand, new ItemStack(Items.GLASS_BOTTLE));
-        }
+        bottle.setDamageValue(Math.min(bottle.getMaxDamage(), bottle.getDamageValue() + 1));
     }
 
     @Override
     public void appendHoverText(ItemStack s, Level level, List<Component> tip, TooltipFlag flag) {
         int left = s.getMaxDamage() - s.getDamageValue();
+        if (left <= 0) {
+            tip.add(Component.literal("Bouteille vide").withStyle(ChatFormatting.RED));
+            return;
+        }
         tip.add(Component.literal(left + " verre" + (left > 1 ? "s" : "") + " restant" + (left > 1 ? "s" : "")).withStyle(ChatFormatting.GRAY));
         if (drink.alcohol) tip.add(Component.literal(drink.degree + "° · à consommer avec modération").withStyle(ChatFormatting.DARK_PURPLE));
         tip.add(Component.literal("Clic droit maintenu dans le vide : boire au goulot").withStyle(ChatFormatting.DARK_GRAY));
         tip.add(Component.literal("Clic droit sur un verre pour le servir").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    public static boolean empty(ItemStack s) {
+        return s.getDamageValue() >= s.getMaxDamage();
     }
 
     @Override

@@ -1,65 +1,85 @@
-"""Modèles 3D ronds (octogones) et textures 64x64 des bouteilles, verres et flûtes de CinemaTV."""
-import json, os, sys, random
+"""Modèles 3D et textures 64x64 des bouteilles (formes réalistes, étiquette avec le nom), verres et flûtes (carrés, creux)."""
+import json, os
 from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'assets', 'cinematv')
 TEX = os.path.join(ROOT, 'textures', 'item', 'drink')
 MOD = os.path.join(ROOT, 'models', 'item')
 
-DRINKS = {  # id: (couleur boisson, verre de bouteille RGBA, bouchon, étiquette)
-    'vodka': ((232, 242, 255), (225, 238, 255, 110), (200, 30, 40), (245, 245, 250)),
-    'whisky': ((184, 101, 27), (190, 120, 50, 150), (40, 30, 25), (235, 220, 180)),
-    'rhum': ((138, 74, 28), (120, 70, 35, 170), (90, 50, 20), (230, 200, 120)),
-    'pastis': ((230, 211, 90), (235, 220, 120, 140), (230, 190, 30), (30, 70, 150)),
-    'biere': ((224, 165, 38), (110, 60, 20, 200), (200, 170, 40), (240, 230, 200)),
-    'champagne': ((243, 227, 160), (40, 70, 35, 215), (210, 175, 60), (245, 240, 225)),
-    'jus_orange': ((255, 154, 31), (255, 160, 50, 170), (30, 140, 40), (255, 250, 235)),
-    'jus_pomme': ((232, 196, 90), (235, 200, 100, 160), (40, 150, 40), (250, 245, 225)),
-    'cola': ((59, 30, 16), (70, 35, 20, 210), (200, 20, 20), (210, 20, 25)),
-    'soda_orange': ((255, 122, 0), (255, 130, 20, 180), (20, 60, 160), (20, 70, 170)),
-    'limonade': ((244, 241, 200), (225, 240, 230, 120), (40, 140, 220), (240, 250, 255)),
-    'grenadine': ((200, 16, 46), (200, 20, 50, 200), (240, 240, 240), (250, 235, 235)),
+# id: forme, liquide, verre (RGBA), bouchon, étiquette, encre, texte (1 ou 2 lignes)
+DRINKS = {
+    'whisky':      ('square', (170, 90, 25), (120, 70, 30, 235), (25, 22, 20), (20, 20, 20), (240, 240, 235), ['WHISKY', 'N.7']),
+    'vodka':       ('tall', (235, 242, 255), (225, 236, 250, 150), (25, 45, 120), (245, 245, 250), (200, 25, 35), ['VODKA']),
+    'rhum':        ('round', (130, 70, 25), (95, 55, 25, 235), (60, 35, 15), (235, 205, 130), (90, 40, 15), ['RHUM']),
+    'pastis':      ('tall', (230, 211, 90), (225, 215, 130, 200), (230, 190, 30), (25, 70, 150), (250, 215, 40), ['PASTIS']),
+    'biere':       ('beer', (224, 165, 38), (95, 55, 20, 240), (200, 170, 40), (240, 230, 200), (160, 30, 30), ['BIERE']),
+    'champagne':   ('champ', (243, 227, 160), (35, 65, 35, 245), (215, 180, 60), (245, 240, 225), (40, 40, 40), ['CHAMP']),
+    'jus_orange':  ('pet', (255, 150, 30), (255, 160, 50, 220), (30, 140, 40), (255, 250, 235), (240, 120, 0), ['JUS', 'ORANGE']),
+    'jus_pomme':   ('pet', (232, 196, 90), (235, 200, 100, 220), (40, 150, 40), (250, 245, 225), (40, 140, 40), ['JUS', 'POMME']),
+    'cola':        ('pet', (55, 25, 12), (60, 28, 14, 235), (210, 20, 25), (215, 20, 28), (255, 255, 255), ['COLA']),
+    'soda_orange': ('pet', (255, 122, 0), (255, 130, 20, 225), (20, 60, 160), (20, 70, 170), (255, 140, 0), ['ORANGE']),
+    'limonade':    ('pet', (244, 241, 200), (215, 240, 225, 170), (40, 140, 220), (240, 250, 255), (30, 130, 60), ['LIMONADE']),
+    'grenadine':   ('round', (200, 16, 46), (190, 20, 45, 235), (240, 240, 240), (250, 235, 235), (190, 15, 40), ['SIROP', 'GRENAD.']),
 }
 
-S = 4  # 64 px / 16 unités
+FONT = {  # 3x5
+    'A': '010101111101101', 'B': '110101110101110', 'C': '011100100100011', 'D': '110101101101110', 'E': '111100110100111',
+    'F': '111100110100100', 'G': '011100101101011', 'H': '101101111101101', 'I': '111010010010111', 'J': '001001001101010',
+    'K': '101101110101101', 'L': '100100100100111', 'M': '101111111101101', 'N': '110101101101101', 'O': '010101101101010',
+    'P': '110101110100100', 'R': '110101110101101', 'S': '011100010001110', 'T': '111010010010010', 'U': '101101101101111',
+    'V': '101101101101010', 'W': '101101111111101', 'Y': '101101010010010', '.': '000000000000010', '7': '111001010010010',
+    ' ': '000000000000000',
+}
 
 
-def octa(x0, y0, z0, x1, y1, z1, uv_side, uv_top, uv_bot, tex='#0', tint=None, name='p'):
-    """Presque un cylindre : le même pavé tourné de 0, 22,5, 45 et -22,5° (contour à 16 pointes, écart < 8 %)."""
-    out = []
-    for rot in (0, 22.5, 45, -22.5):
-        faces = {}
-        for f in ('north', 'south', 'east', 'west'):
-            faces[f] = {'uv': uv_side, 'texture': tex}
-        faces['up'] = {'uv': uv_top, 'texture': tex}
-        faces['down'] = {'uv': uv_bot, 'texture': tex}
+def text(im, s, cx, y, col):
+    w = len(s) * 4 - 1
+    x = cx - w // 2
+    for ch in s:
+        g = FONT.get(ch, FONT[' '])
+        for i, b in enumerate(g):
+            if b == '1':
+                im.putpixel((x + i % 3, y + i // 3), col)
+        x += 4
+
+
+def shade(c, k):
+    return tuple(max(0, min(255, int(v * k))) for v in c[:3]) + tuple(c[3:])
+
+
+def box(x0, y0, z0, x1, y1, z1, uv, top=None, tex='#0', tint=None, name='p', rot=0, faces=None):
+    fs = {}
+    for f in faces or ('north', 'south', 'east', 'west', 'up', 'down'):
+        fs[f] = {'uv': (top if f in ('up', 'down') and top else uv), 'texture': tex}
         if tint is not None:
-            for v in faces.values():
-                v['tintindex'] = tint
-        cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-        # le pavé tourné est un peu réduit pour que les deux forment un octogone régulier
-        k = 1.0 if rot == 0 else 1.0
-        e = {'name': name, 'from': [round(cx - (cx - x0) * k, 3), y0, round(cz - (cz - z0) * k, 3)],
-             'to': [round(cx + (x1 - cx) * k, 3), y1, round(cz + (z1 - cz) * k, 3)], 'faces': faces}
-        if rot:
-            e['rotation'] = {'angle': rot, 'axis': 'y', 'origin': [cx, y0, cz]}
-        out.append(e)
-    return out
+            fs[f]['tintindex'] = tint
+    e = {'name': name, 'from': [x0, y0, z0], 'to': [x1, y1, z1], 'faces': fs}
+    if rot:
+        e['rotation'] = {'angle': rot, 'axis': 'y', 'origin': [8, y0, 8]}
+    return e
 
 
-def cyl(r, y0, y1, uv_side, uv_top, uv_bot, tint=None, name='p', c=8.0):
-    return octa(c - r, y0, c - r, c + r, y1, c + r, uv_side, uv_top, uv_bot, tint=tint, name=name)
+def round_(r, y0, y1, uv, top, name, tex='#0'):
+    """Octogone : un pavé carré et le même tourné de 45°."""
+    return [box(8 - r, y0, 8 - r, 8 + r, y1, 8 + r, uv, top, tex, name=name),
+            box(8 - r, y0, 8 - r, 8 + r, y1, 8 + r, uv, top, tex, name=name, rot=45)]
 
 
-def display(scale_gui=1.0, lift=0):
+def square(r, y0, y1, uv, top, name):
+    return [box(8 - r, y0, 8 - r, 8 + r, y1, 8 + r, uv, top, name=name)]
+
+
+def display(h, gui=1.0, hold=0.6):
+    """Objet centré dans l'inventaire, tenu par le milieu, au-dessus de la main."""
+    c = h / 2
     return {
-        'gui': {'rotation': [15, -30, 0], 'translation': [0, -1 + lift, 0], 'scale': [scale_gui] * 3},
-        'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.6] * 3},
+        'gui': {'rotation': [20, -40, 0], 'translation': [0, round((8 - c) * gui - 0.5, 2), 0], 'scale': [gui] * 3},
+        'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5] * 3},
         'fixed': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
-        'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 1.5, 1.5], 'scale': [0.6] * 3},
-        'thirdperson_lefthand': {'rotation': [0, 0, 0], 'translation': [0, 1.5, 1.5], 'scale': [0.6] * 3},
-        'firstperson_righthand': {'rotation': [0, -20, 0], 'translation': [0, 2, 0], 'scale': [0.6] * 3},
-        'firstperson_lefthand': {'rotation': [0, 20, 0], 'translation': [0, 2, 0], 'scale': [0.6] * 3},
+        'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, round((8 - c) * hold + 1, 2), 2.5], 'scale': [hold] * 3},
+        'thirdperson_lefthand': {'rotation': [0, 0, 0], 'translation': [0, round((8 - c) * hold + 1, 2), 2.5], 'scale': [hold] * 3},
+        'firstperson_righthand': {'rotation': [0, -20, 0], 'translation': [0, round((8 - c) * hold + 1, 2), 0], 'scale': [hold] * 3},
+        'firstperson_lefthand': {'rotation': [0, 20, 0], 'translation': [0, round((8 - c) * hold + 1, 2), 0], 'scale': [hold] * 3},
         'head': {'rotation': [0, 0, 0], 'translation': [0, 13, 0], 'scale': [1, 1, 1]},
     }
 
@@ -69,110 +89,137 @@ def save_model(name, m):
         json.dump(m, f, indent=1)
 
 
-def shade(c, k):
-    return tuple(max(0, min(255, int(v * k))) for v in c[:3]) + tuple(c[3:])
-
-
 # ------------------------------------------------------------------ bouteilles
-def bottle_texture(did, drink, glass, cap, label):
+SHAPES = {  # rayon corps, hauteur corps, rayon col, haut du col, hauteur bouchon, rond ?
+    'square': (2.5, 8, 0.8, 12, 1.8, False),
+    'tall': (2.1, 9, 0.8, 13, 1.4, True),
+    'round': (2.4, 8, 0.8, 12, 1.3, True),
+    'beer': (1.8, 6.5, 0.7, 11, 0.8, True),
+    'champ': (2.4, 8.5, 0.9, 13, 1.8, True),
+    'pet': (2.3, 9, 0.9, 11.5, 1.2, True),
+}
+
+
+def bottle_texture(did, empty):
+    shape, liquid, glass, cap, label, ink, words = DRINKS[did]
     im = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    rnd = random.Random(did)
-    # corps (u 0..8, v 0..12 → 32 x 48 px) : verre teinté par la boisson
-    body = tuple((g * 2 + b) // 3 for g, b in zip(glass[:3], drink)) + (max(glass[3], 170),)
+    if empty:
+        body = shade(glass, 1.35)[:3] + (110,)
+    elif shape in ('champ', 'beer'):
+        body = glass  # verre foncé : la boisson ne se voit pas
+    else:
+        body = tuple((g + l * 2) // 3 for g, l in zip(glass[:3], liquid)) + (glass[3],)
+    # corps : px 0..31 x 0..47 (uv 0,0,8,12)
     for y in range(48):
         for x in range(32):
-            k = 0.82 + 0.3 * (1 - abs(x - 12) / 16)  # reflet vertical
+            k = 0.78 + 0.35 * (1 - abs(x - 11) / 20)
             im.putpixel((x, y), shade(body, k))
-    d.rectangle([9, 0, 10, 47], fill=(255, 255, 255, 120))  # trait de lumière
-    # étiquette (v 5..9 → y 20..36)
-    d.rectangle([0, 20, 31, 35], fill=label + (255,))
-    d.rectangle([0, 20, 31, 21], fill=shade(cap + (255,), 0.9))
-    d.rectangle([0, 34, 31, 35], fill=shade(cap + (255,), 0.9))
-    ink = (40, 30, 30, 255) if sum(label) > 380 else (245, 240, 230, 255)
-    for i, w in enumerate((22, 14, 18)):
-        x0 = 5 + rnd.randint(0, 4)
-        d.rectangle([x0, 24 + i * 3, x0 + w - 6, 24 + i * 3 + 1], fill=ink)
-    # col (u 8..12, v 0..8 → x 32..47, y 0..31)
+    d.rectangle([7, 2, 8, 45], fill=(255, 255, 255, 110))
+    if shape == 'pet':
+        for y in (6, 7, 40, 41):  # nervures de la bouteille plastique
+            d.line([0, y, 31, y], fill=shade(body, 0.7))
+    # étiquette
+    ly0, ly1 = (14, 37) if len(words) > 1 else (16, 33)
+    if shape == 'pet':
+        ly0, ly1 = 12, 36
+    d.rectangle([0, ly0, 31, ly1], fill=label + (255,))
+    d.rectangle([0, ly0, 31, ly0], fill=shade(ink + (255,), 0.9))
+    d.rectangle([0, ly1, 31, ly1], fill=shade(ink + (255,), 0.9))
+    mid = (ly0 + ly1) // 2
+    if len(words) == 1:
+        text(im, words[0], 16, mid - 2, ink + (255,))
+    else:
+        text(im, words[0], 16, mid - 6, ink + (255,))
+        text(im, words[1], 16, mid + 1, ink + (255,))
+    # épaule / col : px 32..47 x 0..31
     for y in range(32):
         for x in range(32, 48):
-            im.putpixel((x, y), shade(body, 0.95 + 0.15 * (x % 4 == 1)))
-    # bouchon (u 12..16, v 0..4 → x 48..63, y 0..15)
+            im.putpixel((x, y), shade(body, 0.9 + 0.2 * (x % 5 == 1)))
+    if shape in ('square', 'tall', 'champ'):
+        d.rectangle([32, 20, 47, 27], fill=(cap if shape != 'champ' else (215, 180, 60)) + (255,))  # collerette
+    # bouchon : px 48..63 x 0..15
     d.rectangle([48, 0, 63, 15], fill=cap + (255,))
-    d.rectangle([48, 3, 63, 4], fill=shade(cap + (255,), 0.75))
-    # dessus / fond (u 12..16, v 4..8 → x 48..63, y 16..31)
-    d.rectangle([48, 16, 63, 31], fill=shade(body, 0.8))
+    for x in range(48, 64, 2):
+        d.line([x, 0, x, 15], fill=shade(cap + (255,), 0.8))
+    # dessus / fond : px 48..63 x 16..31
+    d.rectangle([48, 16, 63, 31], fill=shade(body, 0.85))
     d.ellipse([51, 19, 60, 28], fill=shade(body, 1.1))
     return im
 
 
-def bottle_model(did):
-    tall = did in ('vodka', 'whisky', 'rhum', 'pastis', 'grenadine', 'limonade')
-    champ = did == 'champagne'
-    beer = did == 'biere'
-    body_r = 2.0 if beer else 2.6 if champ else 2.4
-    body_h = 7 if beer else 9 if champ else 8.5 if tall else 7.5
-    neck_r = 0.8 if not champ else 0.9
-    neck_top = body_h + (4.5 if beer else 5 if champ else 4)
+def bottle_model(did, empty=False):
+    shape = DRINKS[did][0]
+    r, h, nr, nt, ch, rnd = SHAPES[shape]
+    mk = round_ if rnd else square
     els = []
-    els += cyl(body_r, 0, body_h, [0, 0, 8, 12], [12, 4, 16, 8], [12, 4, 16, 8], name='corps')
-    els += cyl((body_r + neck_r) / 2, body_h, body_h + 1.2, [8, 0, 12, 2], [12, 4, 16, 8], [12, 4, 16, 8], name='epaule')
-    els += cyl(neck_r, body_h + 1.2, neck_top, [8, 0, 12, 8], [12, 4, 16, 8], [12, 4, 16, 8], name='col')
-    els += cyl(neck_r + 0.2, neck_top, neck_top + (1.6 if champ else 0.9), [12, 0, 16, 4], [12, 0, 16, 4], [12, 0, 16, 4], name='bouchon')
-    return {'render_type': 'minecraft:translucent', 'textures': {'0': 'cinematv:item/drink/bottle_' + did, 'particle': 'cinematv:item/drink/bottle_' + did},
-            'elements': els, 'display': display(1.15)}
+    els += mk(r, 0, h, [0, 0, 8, 12], [12, 4, 16, 8], 'corps')
+    els += mk((r + nr) / 2 + (0.3 if shape == 'pet' else 0), h, h + 1.2, [8, 0, 12, 2], [12, 4, 16, 8], 'epaule')
+    els += mk(nr, h + 1.2, nt, [8, 0, 12, 8], [12, 4, 16, 8], 'col')
+    els += mk(nr + 0.25, nt, nt + ch, [12, 0, 16, 4], [12, 0, 16, 4], 'bouchon')
+    t = 'cinematv:item/drink/bottle_' + did + ('_empty' if empty else '')
+    m = {'render_type': 'minecraft:translucent', 'textures': {'0': t, 'particle': t}, 'elements': els,
+         'display': display(nt + ch, 1.0, 0.55)}
+    if not empty:
+        m['overrides'] = [{'predicate': {'cinematv:empty': 1}, 'model': 'cinematv:item/bottle_%s_empty' % did}]
+    return m
 
 
-# ------------------------------------------------------------------ verres
+# ------------------------------------------------------------------ verres (carrés et creux)
 def glass_texture():
-    im = Image.new('RGBA', (64, 64), (215, 232, 245, 60))
+    im = Image.new('RGBA', (64, 64), (220, 236, 248, 38))
     d = ImageDraw.Draw(im)
-    d.rectangle([6, 0, 8, 63], fill=(255, 255, 255, 140))
-    d.rectangle([0, 0, 63, 1], fill=(240, 250, 255, 150))
-    d.rectangle([0, 0, 1, 63], fill=(200, 220, 235, 110))
-    # fond épais (u 8..16, v 8..16)
-    d.rectangle([32, 32, 63, 63], fill=(205, 225, 240, 150))
+    d.rectangle([0, 0, 63, 2], fill=(245, 252, 255, 150))   # bord
+    d.rectangle([5, 4, 6, 63], fill=(255, 255, 255, 90))    # reflet
+    d.rectangle([32, 32, 63, 63], fill=(210, 228, 242, 120))  # fond épais
     return im
 
 
 def liquid_texture():
-    im = Image.new('RGBA', (64, 64), (255, 255, 255, 215))
+    im = Image.new('RGBA', (64, 64), (255, 255, 255, 205))
     d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, 63, 2], fill=(255, 255, 255, 240))
-    for y in range(64):
-        for x in range(64):
-            if (x * 7 + y * 13) % 29 == 0:
-                im.putpixel((x, y), (255, 255, 255, 250))
+    d.rectangle([0, 0, 63, 2], fill=(255, 255, 255, 235))
     return im
 
 
 LEVELS = 4
+SIDE = ('north', 'south', 'east', 'west')
+
+
+def walls(x0, z0, x1, z1, y0, y1, t, name):
+    """Quatre parois fines : on voit au travers et dedans."""
+    uv = [0, 0, 8, 16]
+    rim = [0, 0, 16, 1]
+    return [box(x0, y0, z0, x1, y1, z0 + t, uv, rim, name=name),
+            box(x0, y0, z1 - t, x1, y1, z1, uv, rim, name=name),
+            box(x0, y0, z0 + t, x0 + t, y1, z1 - t, uv, rim, name=name),
+            box(x1 - t, y0, z0 + t, x1, y1, z1 - t, uv, rim, name=name)]
 
 
 def glass_model(level):
-    els = []
+    a, b, t, h, base = 5.6, 10.4, 0.35, 5.5, 0.6
+    els = [box(a, 0, a, b, base, b, [8, 8, 16, 16], name='fond')]
+    els += walls(a, a, b, b, base, h, t, 'paroi')
     if level:
-        top = 0.7 + (5.0 - 0.7) * level / LEVELS
-        els += octa(6.15, 0.7, 6.15, 9.85, top, 9.85, [0, 0, 16, 16], [0, 0, 16, 16], [0, 0, 16, 16], tex='#1', tint=0, name='boisson')
-    els += cyl(2.1, 0, 0.7, [8, 8, 16, 16], [8, 8, 16, 16], [8, 8, 16, 16], name='fond')
-    els += cyl(2.1, 0.7, 6, [0, 0, 8, 16], [0, 0, 0.1, 0.1], [0, 0, 0.1, 0.1], name='paroi')
-    m = {'render_type': 'minecraft:translucent',
-         'textures': {'0': 'cinematv:item/drink/glass', '1': 'cinematv:item/drink/glass_liquid', 'particle': 'cinematv:item/drink/glass'},
-         'elements': els, 'display': display(1.5, 1)}
-    return m
+        top = base + (h - 0.5 - base) * level / LEVELS
+        els.append(box(a + t, base, a + t, b - t, top, b - t, [0, 0, 16, 16], tex='#1', tint=0, name='boisson'))
+    return {'render_type': 'minecraft:translucent',
+            'textures': {'0': 'cinematv:item/drink/glass', '1': 'cinematv:item/drink/glass_liquid', 'particle': 'cinematv:item/drink/glass'},
+            'elements': els, 'display': display(h, 1.45, 0.6)}
 
 
 def flute_model(level):
-    els = []
-    els += cyl(1.4, 0, 0.3, [8, 8, 16, 16], [8, 8, 16, 16], [8, 8, 16, 16], name='pied')
-    els += cyl(0.3, 0.3, 4, [8, 8, 16, 16], [8, 8, 16, 16], [8, 8, 16, 16], name='tige')
+    a, b, t, y0, h = 6.9, 9.1, 0.25, 3.2, 9
+    els = [box(6.5, 0, 6.5, 9.5, 0.3, 9.5, [8, 8, 16, 16], name='pied'),
+           box(7.75, 0.3, 7.75, 8.25, y0, 8.25, [8, 8, 16, 16], name='tige'),
+           box(a, y0, a, b, y0 + 0.3, b, [8, 8, 16, 16], name='fond')]
+    els += walls(a, a, b, b, y0 + 0.3, h, t, 'calice')
     if level:
-        top = 4.3 + (10.5 - 4.3) * level / LEVELS
-        els += octa(7.2, 4.3, 7.2, 8.8, top, 8.8, [0, 0, 16, 16], [0, 0, 16, 16], [0, 0, 16, 16], tex='#1', tint=0, name='champagne')
-    els += cyl(1.0, 4, 11, [0, 0, 8, 16], [0, 0, 0.1, 0.1], [8, 8, 16, 16], name='calice')
+        top = y0 + 0.3 + (h - 0.6 - y0) * level / LEVELS
+        els.append(box(a + t, y0 + 0.3, a + t, b - t, top, b - t, [0, 0, 16, 16], tex='#1', tint=0, name='champagne'))
     return {'render_type': 'minecraft:translucent',
             'textures': {'0': 'cinematv:item/drink/flute', '1': 'cinematv:item/drink/flute_liquid', 'particle': 'cinematv:item/drink/flute'},
-            'elements': els, 'display': display(1.3, 0)}
+            'elements': els, 'display': display(h, 1.3, 0.6)}
 
 
 def overrides(base):
@@ -180,9 +227,11 @@ def overrides(base):
 
 
 if __name__ == '__main__':
-    for did, (drink, glass, cap, label) in DRINKS.items():
-        bottle_texture(did, drink, glass, cap, label).save(os.path.join(TEX, 'bottle_%s.png' % did))
+    for did in DRINKS:
+        bottle_texture(did, False).save(os.path.join(TEX, 'bottle_%s.png' % did))
+        bottle_texture(did, True).save(os.path.join(TEX, 'bottle_%s_empty.png' % did))
         save_model('bottle_' + did, bottle_model(did))
+        save_model('bottle_%s_empty' % did, bottle_model(did, True))
     glass_texture().save(os.path.join(TEX, 'glass.png'))
     glass_texture().save(os.path.join(TEX, 'flute.png'))
     liquid_texture().save(os.path.join(TEX, 'glass_liquid.png'))
@@ -192,7 +241,4 @@ if __name__ == '__main__':
     for i in range(1, LEVELS + 1):
         save_model('drink_glass_filled_%d' % i, glass_model(i))
         save_model('champagne_flute_filled_%d' % i, flute_model(i))
-    for old in ('drink_glass_filled', 'champagne_flute_filled'):
-        p = os.path.join(MOD, old + '.json')
-        if os.path.exists(p): os.remove(p)
     print('ok')
