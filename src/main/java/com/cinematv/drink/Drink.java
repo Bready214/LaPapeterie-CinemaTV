@@ -33,6 +33,8 @@ public enum Drink {
 
     /** Alcool pur d'une dose, en « unités » (1 unité = 4 cl à 40°, soit 16 ml d'alcool). */
     public float units() {
+        // Bière : une bouteille entière ≈ 0,8 unité → il en faut 2 ou 3 pour sentir l'effet.
+        if (this == BIERE) return 0.2f;
         return doseCl * degree / 10f / 16f;
     }
 
