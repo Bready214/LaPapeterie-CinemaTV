@@ -283,6 +283,7 @@ public class CinemaTV {
                 com.cinematv.media.MediaStore.tick();
                 com.cinematv.compat.MicRouter.tick(e.getServer());
                 com.cinematv.shop.Subscriptions.tick(e.getServer());
+                for (var pl : e.getServer().getPlayerList().getPlayers()) com.cinematv.drink.Bladder.tick(pl);
             }
         });
 

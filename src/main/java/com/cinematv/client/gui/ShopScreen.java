@@ -26,7 +26,9 @@ public class ShopScreen extends Screen {
     private final List<Entry> entries = new ArrayList<>();
     private int selected = -1, scroll;
     private EditBox pin;
-    private Button cash, card;
+    private Button cash, card, mixBtn;
+    /** -1 = pur, sinon index du diluant dans {@link BarRegisterBlockEntity#MIXERS}. */
+    private int mixer = -1;
     private int listX, listY, listW, listH, rowH = 22, cols = 1;
 
     public ShopScreen(BlockPos pos) {
@@ -68,7 +70,7 @@ public class ShopScreen extends Screen {
         listW = Math.min(width - 20, cols == 2 ? 420 : 260);
         listX = width / 2 - listW / 2;
         listY = 44;
-        listH = height - listY - 62;
+        listH = height - listY - 88;
         int by = height - 52;
         cash = addRenderableWidget(Button.builder(Component.literal("Payer en espèces"), b -> pay(false)).bounds(width / 2 - 155, by, 150, 20).build());
         pin = new EditBox(font, width / 2 + 5, by, 60, 20, Component.literal("Code"));
@@ -78,6 +80,10 @@ public class ShopScreen extends Screen {
         pin.setFormatter((v, i) -> net.minecraft.util.FormattedCharSequence.forward("•".repeat(v.length()), net.minecraft.network.chat.Style.EMPTY));
         addRenderableWidget(pin);
         card = addRenderableWidget(Button.builder(Component.literal("Payer par carte"), b -> pay(true)).bounds(width / 2 + 70, by, 85, 20).build());
+        mixBtn = addRenderableWidget(Button.builder(Component.empty(), b -> {
+            mixer = mixer + 1 >= BarRegisterBlockEntity.MIXERS.length ? -1 : mixer + 1;
+            update();
+        }).bounds(width / 2 - 155, by - 24, 310, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Fermer"), b -> onClose()).bounds(width / 2 - 40, height - 26, 80, 20).build());
         update();
     }
@@ -85,6 +91,11 @@ public class ShopScreen extends Screen {
     private void update() {
         boolean ok = selected >= 0 && selected < entries.size();
         cash.active = ok;
+        boolean spirit = ok && be() instanceof BarRegisterBlockEntity && entries.get(selected).index < BarRegisterBlockEntity.MENU.length
+                && BarRegisterBlockEntity.mixable(BarRegisterBlockEntity.MENU[entries.get(selected).index]);
+        mixBtn.visible = spirit;
+        mixBtn.setMessage(Component.literal("Service : " + (mixer < 0 ? "pur (2 doses)" : "avec " + BarRegisterBlockEntity.MIXERS[mixer].name
+                + " (1 dose + 3 de diluant)") + " · même prix"));
         card.active = ok && pin.getValue().length() == 4;
     }
 
@@ -96,7 +107,9 @@ public class ShopScreen extends Screen {
 
     private void pay(boolean byCard) {
         if (selected < 0 || selected >= entries.size()) return;
-        ModNetwork.CHANNEL.sendToServer(ShopPacket.buy(pos, entries.get(selected).index, byCard, byCard ? pin.getValue() : ""));
+        int idx = entries.get(selected).index;
+        if (mixBtn.visible && mixer >= 0) idx += (mixer + 1) * 1000;
+        ModNetwork.CHANNEL.sendToServer(ShopPacket.buy(pos, idx, byCard, byCard ? pin.getValue() : ""));
         pin.setValue("");
         if (be() instanceof TicketMachineBlockEntity) onClose();
     }

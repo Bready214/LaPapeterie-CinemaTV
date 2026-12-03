@@ -22,6 +22,7 @@ public final class ClientSetup {
         });
 
         // Verre : modèle « rempli » et couleur de la boisson
+        modBus.addListener(BladderHud::register);
         modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> {
             for (var it : java.util.List.of(CinemaTV.GLASS_ITEM.get(), CinemaTV.FLUTE_ITEM.get()))
                 net.minecraft.client.renderer.item.ItemProperties.register(it,

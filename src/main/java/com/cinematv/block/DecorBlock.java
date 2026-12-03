@@ -106,6 +106,13 @@ public class DecorBlock extends HorizontalDirectionalBlock {
     @SuppressWarnings("deprecation")
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
+        if (kind == Kind.URINAL || (kind == Kind.TOILET && !player.isShiftKeyDown())) {
+            if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                boolean went = com.cinematv.drink.Bladder.relieve(sp);
+                if (kind == Kind.TOILET && went) com.cinematv.entity.SeatEntity.sit(level, pos, player, kind.seatHeight, state.getValue(FACING));
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (kind.seatHeight <= 0 || player.isShiftKeyDown()) return InteractionResult.PASS;
         if (!level.isClientSide) {
             com.cinematv.entity.SeatEntity.sit(level, pos, player, kind.seatHeight, state.getValue(FACING));

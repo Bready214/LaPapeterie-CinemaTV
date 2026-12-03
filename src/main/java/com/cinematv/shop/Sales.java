@@ -64,6 +64,8 @@ public final class Sales {
 
     private static void bar(ServerPlayer p, BarRegisterBlockEntity r, int i, boolean card, String pin) {
         int n = BarRegisterBlockEntity.MENU.length;
+        int mix = i / 1000 - 1;
+        i %= 1000;
         if (i < 0 || i >= 2 * n) return;
         boolean bottle = i >= n;
         Drink d = BarRegisterBlockEntity.MENU[i % n];
@@ -76,7 +78,11 @@ public final class Sales {
         else {
             s = new ItemStack(d == Drink.CHAMPAGNE ? CinemaTV.FLUTE_ITEM.get() : CinemaTV.GLASS_ITEM.get());
             GlassContents c = new GlassContents();
-            for (int k = 0; k < BarRegisterBlockEntity.doses(d); k++) c.doses.add(d);
+            if (mix >= 0 && mix < BarRegisterBlockEntity.MIXERS.length && BarRegisterBlockEntity.mixable(d)) {
+                c.doses.add(d);
+                for (int k = 0; k < 3; k++) c.doses.add(BarRegisterBlockEntity.MIXERS[mix]);
+                label += " · " + BarRegisterBlockEntity.MIXERS[mix].name;
+            } else for (int k = 0; k < BarRegisterBlockEntity.doses(d); k++) c.doses.add(d);
             GlassItem.setContents(s, c);
         }
         give(p, s);

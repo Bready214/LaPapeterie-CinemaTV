@@ -35,6 +35,7 @@ public final class Drunk {
     public static void drank(ServerPlayer p, GlassContents c) {
         p.level().playSound(null, p.blockPosition(), SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 0.8f, 1f);
         p.getFoodData().eat(1, 0.2f);
+        Bladder.drank(p, c);
         float add = units(c);
         if (add <= 0) return;
         var data = p.getPersistentData();

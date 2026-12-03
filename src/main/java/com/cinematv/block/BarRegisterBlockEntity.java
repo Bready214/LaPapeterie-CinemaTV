@@ -21,6 +21,14 @@ public class BarRegisterBlockEntity extends ShopBlockEntity {
         }
     }
 
+    /** Diluants proposés pour allonger un alcool fort. */
+    public static final Drink[] MIXERS = {Drink.COLA, Drink.JUS_ORANGE, Drink.JUS_POMME, Drink.SODA_ORANGE, Drink.LIMONADE, Drink.GRENADINE};
+
+    /** Alcool fort qu'on peut servir pur ou allongé. */
+    public static boolean mixable(Drink d) {
+        return d.alcohol && d != Drink.BIERE && d != Drink.CHAMPAGNE;
+    }
+
     /** Nombre de doses d'un verre servi au comptoir. */
     public static int doses(Drink d) {
         return d.alcohol ? 2 : 4;
