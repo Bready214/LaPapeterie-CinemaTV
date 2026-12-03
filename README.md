@@ -16,13 +16,12 @@
 ## Sommaire
 
 - [Fonctionnalités](#-fonctionnalités)
-- [Prérequis](#-prérequis)
 - [Installation](#-installation)
 - [Prise en main](#-prise-en-main)
-- [Configuration](#-configuration)
+- [Commandes et configuration](#-commandes-et-configuration)
 - [Compiler depuis les sources](#-compiler-depuis-les-sources)
 - [La suite La Papeterie](#-la-suite-la-papeterie)
-- [Licence](#-licence)
+- [Crédits et licence](#-crédits-et-licence)
 
 ## ✨ Fonctionnalités
 
@@ -62,7 +61,9 @@
 - **Validateur** : ticket ou abonnement valide = **signal redstone** de 3 s (portes, portillons…).
 - Le son du club (enceintes, tables DJ, écrans) peut être enregistré dans les vidéos de MinePhone.
 
-## 📦 Prérequis
+## 📦 Installation
+
+### Prérequis
 
 | Composant | Requis ? | Détail |
 |---|---|---|
@@ -71,7 +72,7 @@
 | [MCEF](https://www.curseforge.com/minecraft/mc-mods/mcef) | **Oui, côté client** | Fournit Chromium pour les écrans avec navigateur; version compatible Forge 1.20.1 requise. |
 | [Simple Voice Chat](https://modrepo.de/minecraft/voicechat/overview) | Non | Optionnel; nécessaire aux fonctions de voix du micro. À installer côté client et serveur pour le vocal multijoueur. |
 
-## 📥 Installation
+### Étapes
 
 1. Installez Minecraft 1.20.1 avec Forge 47.x.
 2. Téléchargez [`cinematv-1.9.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
@@ -88,7 +89,9 @@
 - **Microphone** : maintenez le clic droit pour parler dans le micro. Le micro oreillette se porte sur la tête. Pour relier un microphone compatible à une table DJ, accroupissez-vous et faites clic droit sur la table.
 - **Objets liés** : les infobulles en jeu indiquent les actions et l’état de liaison disponibles.
 
-## ⚙️ Configuration
+## 💬 Commandes et configuration
+
+Le mod n'ajoute aucune commande : tout se règle dans les interfaces des écrans et des appareils.
 
 CinemaTV propose une configuration **client** dans `config/cinematv-client.toml`, section `[performance]` :
 
@@ -116,7 +119,7 @@ Prérequis : **JDK 17**.
 
 Le JAR est généré dans `build/libs/`.
 
-## 🧩 Mods de la suite « La Papeterie »
+## 🧩 La suite La Papeterie
 
 La Papeterie est une suite de mods développée par **Bready**, en collaboration avec **Yahiito**. Les projets restent indépendants : leurs dépendances sont indiquées dans chaque dépôt.
 
@@ -138,6 +141,8 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
-## 📄 Licence
+## 📄 Crédits et licence
+
+Mod développé par **Bready** pour la suite La Papeterie.
 
 Tous droits réservés. Les dépendances tierces (MCEF, Simple Voice Chat) sont distribuées sous leurs propres licences.
