@@ -1,6 +1,6 @@
 package com.cinematv.client.gui;
 
-import com.cinematv.block.BarRegisterBlockEntity;
+import com.cinematv.shop.BarPrices;
 import com.cinematv.block.ShopBlockEntity;
 import com.cinematv.block.TicketMachineBlockEntity;
 import com.cinematv.compat.Cal;
@@ -27,7 +27,7 @@ public class ShopScreen extends Screen {
     private int selected = -1, scroll;
     private EditBox pin;
     private Button cash, card, mixBtn;
-    /** -1 = pur, sinon index du diluant dans {@link BarRegisterBlockEntity#MIXERS}. */
+    /** -1 = pur, sinon index du diluant dans {@link BarPrices#MIXERS}. */
     private int mixer = -1;
     private int listX, listY, listW, listH, rowH = 22, cols = 1;
 
@@ -36,23 +36,25 @@ public class ShopScreen extends Screen {
         this.pos = pos;
     }
 
-    private ShopBlockEntity be() {
-        return minecraft.level.getBlockEntity(pos) instanceof ShopBlockEntity s ? s : null;
+    private Object be() {
+        var be = minecraft.level.getBlockEntity(pos);
+        if (com.cinematv.compat.EcoBar.isClub(be)) return com.cinematv.compat.EcoBar.read(be);
+        return be instanceof ShopBlockEntity s ? s : null;
     }
 
-    private void build(ShopBlockEntity s) {
+    private void build(Object s) {
         entries.clear();
         if (s instanceof TicketMachineBlockEntity m) {
             for (int i = 0; i < 3; i++)
                 if (m.enabled[i]) entries.add(new Entry(i, TicketMachineBlockEntity.NAMES[i],
                         i == TicketMachineBlockEntity.SUB ? "Prélevé tous les " + Cal.span(m.days[i]) + " · résiliable" : "Valable " + Cal.span(m.days[i]),
                         m.price[i]));
-        } else if (s instanceof BarRegisterBlockEntity r) {
-            int n = BarRegisterBlockEntity.MENU.length;
+        } else if (s instanceof BarPrices r) {
+            int n = BarPrices.MENU.length;
             for (int i = 0; i < n; i++) {
-                Drink d = BarRegisterBlockEntity.MENU[i];
+                Drink d = BarPrices.MENU[i];
                 String deg = d.alcohol ? " · " + d.degree + "°" : "";
-                if (r.glass[i] > 0) entries.add(new Entry(i, (d == Drink.CHAMPAGNE ? "Coupe de " : "Verre de ") + d.name, BarRegisterBlockEntity.doses(d) + " doses" + deg, r.glass[i]));
+                if (r.glass[i] > 0) entries.add(new Entry(i, (d == Drink.CHAMPAGNE ? "Coupe de " : "Verre de ") + d.name, BarPrices.doses(d) + " doses" + deg, r.glass[i]));
                 if (r.bottle[i] > 0) entries.add(new Entry(n + i, "Bouteille de " + d.name, d.servings + " service" + (d.servings > 1 ? "s" : "") + deg, r.bottle[i]));
             }
             cols = 2;
@@ -61,7 +63,7 @@ public class ShopScreen extends Screen {
 
     @Override
     protected void init() {
-        ShopBlockEntity s = be();
+        Object s = be();
         if (s == null) {
             onClose();
             return;
@@ -81,7 +83,7 @@ public class ShopScreen extends Screen {
         addRenderableWidget(pin);
         card = addRenderableWidget(Button.builder(Component.literal("Payer par carte"), b -> pay(true)).bounds(width / 2 + 70, by, 85, 20).build());
         mixBtn = addRenderableWidget(Button.builder(Component.empty(), b -> {
-            mixer = mixer + 1 >= BarRegisterBlockEntity.MIXERS.length ? -1 : mixer + 1;
+            mixer = mixer + 1 >= BarPrices.MIXERS.length ? -1 : mixer + 1;
             update();
         }).bounds(width / 2 - 155, by - 24, 310, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Fermer"), b -> onClose()).bounds(width / 2 - 40, height - 26, 80, 20).build());
@@ -91,10 +93,10 @@ public class ShopScreen extends Screen {
     private void update() {
         boolean ok = selected >= 0 && selected < entries.size();
         cash.active = ok;
-        boolean spirit = ok && be() instanceof BarRegisterBlockEntity && entries.get(selected).index < BarRegisterBlockEntity.MENU.length
-                && BarRegisterBlockEntity.mixable(BarRegisterBlockEntity.MENU[entries.get(selected).index]);
+        boolean spirit = ok && be() instanceof BarPrices && entries.get(selected).index < BarPrices.MENU.length
+                && BarPrices.mixable(BarPrices.MENU[entries.get(selected).index]);
         mixBtn.visible = spirit;
-        mixBtn.setMessage(Component.literal("Service : " + (mixer < 0 ? "pur (2 doses)" : "avec " + BarRegisterBlockEntity.MIXERS[mixer].name
+        mixBtn.setMessage(Component.literal("Service : " + (mixer < 0 ? "pur (2 doses)" : "avec " + BarPrices.MIXERS[mixer].name
                 + " (1 dose + 3 de diluant)") + " · même prix"));
         card.active = ok && pin.getValue().length() == 4;
     }
@@ -143,8 +145,8 @@ public class ShopScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         g.fill(0, 0, width, height, 0xDD0A0A12);
-        ShopBlockEntity s = be();
-        String title = s == null ? "" : s.company();
+        Object s = be();
+        String title = s instanceof ShopBlockEntity sb ? sb.company() : s instanceof BarPrices bp ? bp.company : "";
         g.drawCenteredString(font, title, width / 2, 12, 0xFFFFD54F);
         String sub = s instanceof TicketMachineBlockEntity m ? (m.event.isEmpty() ? "Billetterie" : "Billetterie · " + m.event) : "Carte du bar";
         g.drawCenteredString(font, sub + " · " + Cal.full(minecraft.level.getDayTime()), width / 2, 25, 0xFF9AA0B4);

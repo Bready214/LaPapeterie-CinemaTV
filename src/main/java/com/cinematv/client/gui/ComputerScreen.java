@@ -51,8 +51,8 @@ public class ComputerScreen extends Screen {
             new App("CAMÉRAS", "◉", 0xFFE53935, "Caméras de surveillance et moniteurs", kinds(CAMERAS)),
             new App("BILLETTERIE", "▤", 0xFFFFA000, "Distributeurs : entreprise, formules, prix et validité",
                     be -> be instanceof com.cinematv.block.TicketMachineBlockEntity),
-            new App("BAR", "♣", 0xFFEC407A, "Caisses du bar : prix des verres et bouteilles",
-                    be -> be instanceof com.cinematv.block.BarRegisterBlockEntity),
+            new App("BAR", "♣", 0xFFEC407A, "Caisses « boîte de nuit » : prix des verres et bouteilles",
+                    com.cinematv.compat.EcoBar::isClub),
             new App("PLAN", "⌖", 0xFF78909C, "Vue d'ensemble de tout le lieu", be -> true),
     };
 
@@ -75,7 +75,7 @@ public class ComputerScreen extends Screen {
                     BlockPos p = be.getBlockPos();
                     if (p.equals(pos) || Math.abs(p.getX() - pos.getX()) > RANGE || Math.abs(p.getZ() - pos.getZ()) > RANGE
                             || Math.abs(p.getY() - pos.getY()) > 12) continue;
-                    if (!(be instanceof ScreenBlockEntity) && !(be instanceof com.cinematv.block.ShopBlockEntity) && !be.getBlockState().hasProperty(StageLightBlock.POWERED)) continue;
+                    if (!(be instanceof ScreenBlockEntity) && !(be instanceof com.cinematv.block.ShopBlockEntity) && !com.cinematv.compat.EcoBar.isCaisse(be) && !be.getBlockState().hasProperty(StageLightBlock.POWERED)) continue;
                     for (int i = 0; i < APPS.length; i++) if (APPS[i].filter.test(be)) counts[i]++;
                 }
             }

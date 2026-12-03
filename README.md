@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.13.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.14.0-6C5CE7)
 
 </div>
 
@@ -43,15 +43,23 @@
 - Décor de cinéma, salle de spectacle et bar : sièges, canapés VIP, comptoirs, néons, toilettes et éléments de construction.
 - Caméras, moniteurs, ordinateur de gestion et équipements de billetterie.
 
+### 🍸 Nouveautés 1.14.0
+- **Caisse du bar remplacée** par la **caisse enregistreuse de La Papeterie - Économie** : dans ses réglages, option **« Boîte de nuit »** et bouton **« Prix du bar… »**. Le barman sert aux prix de cette caisse (le bloc « caisse du bar » est retiré).
+- **Comptoir en angle** : il se raccorde tout seul en coin intérieur ou extérieur, comme un escalier.
+- **Verres et bouteilles en 3D**, ronds, textures 64 × 64. Le verre est transparent, et sa boisson (couleur et hauteur) suit le contenu réel, en main comme dans l'inventaire.
+- **Clic droit sur un verre posé = le reprendre** ; un verre ne se boit qu'en main. Remplissage dose par dose avec une bouteille, comme avant.
+- **Toutes les bouteilles se boivent au goulot** (clic droit maintenu dans le vide).
+- **Ivresse** : en plus de la caméra, la marche zigzague. Tout se règle dans `config/cinematv-common.toml` : caméra et déplacement activables séparément, intensités, fréquence, durée et progression selon le niveau d'alcool.
+
 ### 🍸 Bar (1.10.0 → 1.13.0)
 - **12 bouteilles** fabricables en survie : vodka, whisky, rhum, pastis, bière, champagne, jus d'orange, jus de pomme, cola, soda à l'orange, limonade, sirop de grenadine. Avec **Croptopia**, ses fruits et céréales (orange, citron, raisin, orge…) servent aux recettes ; sinon, des ingrédients vanilla.
 - **Verres et bouteilles** (3 vitres → 4 verres) : à poser sur **n'importe quel bloc**, un par coin, **4 maximum par bloc** (verres et bouteilles mélangés) ; sur une table VIP ils se posent sur le plateau.
-- **Étagère à bouteilles** (vide à la pose) et **étagère à verres** : 5 emplacements en haut, 5 en bas, objets visibles. Objet en main + clic droit = ranger dans la case visée ; main vide = reprendre. Bouteille + clic droit sur un verre = une dose (4 max, mélanges possibles). Clic droit main vide = boire ; accroupi = reprendre le verre.
+- **Étagère à bouteilles** (vide à la pose) et **étagère à verres** : 5 emplacements en haut, 5 en bas, objets visibles. Objet en main + clic droit = ranger dans la case visée ; main vide = reprendre. Bouteille + clic droit sur un verre = une dose (4 max, mélanges possibles). Clic droit main vide = reprendre le verre (on boit en main).
 - **Ivresse selon le degré** : chaque alcool a son degré (vodka/whisky/rhum 40°, pastis 45°, champagne 12°, bière 5°). L'effet dépend de l'alcool réellement bu : un verre de whisky pur (4 doses) est bien plus fort qu'une dose de whisky allongée au cola. Le taux baisse d'une unité toutes les 2 minutes.
 - **Alcool pur ou allongé** : à la caisse, un verre d'alcool fort se commande pur (2 doses) ou avec le diluant de son choix (1 dose + 3 de cola, jus, soda, limonade ou grenadine), au même prix.
 - **Envie pressante** : chaque boisson remplit la vessie (jauge à côté des cœurs, visible après le premier verre). Pleine, elle inflige de légers dégâts jusqu'au passage aux **toilettes** (clic droit, accroupi = simplement s'asseoir) ou à l'**urinoir**. On peut y aller avant qu'elle soit pleine.
 - **Bière à la bouteille** (clic droit maintenu) et **flûte à champagne**.
-- **Caisse du bar** : clic droit pour commander un verre ou une bouteille, payé en **espèces ou par carte** (La Papeterie - Économie). Prix de chaque verre et bouteille réglables dans l'**ordinateur de gestion** (appli BAR) ; recette versée au gérant.
+- **Commande au barman** : verre ou bouteille payé en **espèces ou par carte**, aux prix de la caisse Économie « boîte de nuit » (réglables aussi dans l'**ordinateur de gestion**, appli BAR) ; recette versée au gérant.
 - **Personnel** : **barman** (clic droit = commander à la caisse la plus proche) et **danseuses** qui se promènent dans la boîte et dansent aux **barres de pole dance** (barre empilable, socle lumineux) avec l'emote Emotecraft « Casualonas (QSMP) » ou toute autre emote du dossier `emotes/`. Tenue, nom, danse, zone et rythme réglables avec l'outil de réglage.
 
 ### 🎟️ Billetterie (1.12.0)

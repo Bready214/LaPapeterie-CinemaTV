@@ -84,8 +84,14 @@ public final class ClientHooks {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         var be = mc.level.getBlockEntity(pos);
-        if (be instanceof com.cinematv.block.BarRegisterBlockEntity) mc.setScreen(new com.cinematv.client.gui.BarRegisterScreen(mc.screen, pos));
+        if (com.cinematv.compat.EcoBar.isClub(be)) mc.setScreen(new com.cinematv.client.gui.BarRegisterScreen(mc.screen, pos));
         else if (be instanceof com.cinematv.block.TicketMachineBlockEntity) mc.setScreen(new com.cinematv.client.gui.TicketMachineScreen(mc.screen, pos));
+    }
+
+    /** Depuis les réglages de la caisse Économie (option « boîte de nuit ») : prix du bar. */
+    public static void openClubPrices(BlockPos pos) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) mc.setScreen(new com.cinematv.client.gui.BarRegisterScreen(mc.screen, pos));
     }
 
     public static void openNeonSign(BlockPos pos) {

@@ -47,7 +47,7 @@ public final class Drunk {
         data.putLong(LAST, now);
         if (bac < 0.8f) return; // une petite bière ne fait rien
         int amp = Math.min(4, (int) (bac / 2));
-        p.addEffect(new MobEffectInstance(eff, (int) (bac * DECAY), amp, false, false, true));
+        p.addEffect(new MobEffectInstance(eff, (int) (bac * DECAY * com.cinematv.DrunkConfig.DURATION.get()), amp, false, false, true));
         int ampBefore = before < 0.8f ? -1 : Math.min(4, (int) (before / 2));
         if (amp != ampBefore) {
             String[] msg = {"§d🍸 Tu commences à être éméché…", "§d🍸 Tu es pompette !", "§d🍸 Tu es bien ivre !",

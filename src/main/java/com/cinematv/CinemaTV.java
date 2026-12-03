@@ -87,14 +87,17 @@ public class CinemaTV {
 
     static {
         for (ClubDeviceBlock.Kind kind : ClubDeviceBlock.Kind.values()) {
-            RegistryObject<Block> block = BLOCKS.register(kind.id, () -> new ClubDeviceBlock(kind,
-                    BlockBehaviour.Properties.of()
-                            .mapColor(MapColor.COLOR_BLACK)
-                            .strength(1.5f)
-                            .sound(SoundType.METAL)
-                            .lightLevel(st -> kind == ClubDeviceBlock.Kind.LED_FLOOR ? 6
-                                    : kind == ClubDeviceBlock.Kind.NEON_TUBE && st.getValue(StageLightBlock.POWERED) ? 13 : 0)
-                            .noOcclusion()));
+            RegistryObject<Block> block = BLOCKS.register(kind.id, () -> {
+                var props = BlockBehaviour.Properties.of()
+                        .mapColor(MapColor.COLOR_BLACK)
+                        .strength(1.5f)
+                        .sound(SoundType.METAL)
+                        .lightLevel(st -> kind == ClubDeviceBlock.Kind.LED_FLOOR ? 6
+                                : kind == ClubDeviceBlock.Kind.NEON_TUBE && st.getValue(StageLightBlock.POWERED) ? 13 : 0)
+                        .noOcclusion();
+                // Comptoir : se raccorde en angle aux comptoirs voisins
+                return kind == ClubDeviceBlock.Kind.BAR_COUNTER ? new com.cinematv.block.BarCounterBlock(kind, props) : new ClubDeviceBlock(kind, props);
+            });
             CLUB_BLOCKS.put(kind, block);
             CLUB_ITEMS.put(kind, ITEMS.register(kind.id, () -> new BlockItem(block.get(), new Item.Properties())));
         }
@@ -164,15 +167,6 @@ public class CinemaTV {
     public static final RegistryObject<BlockEntityType<com.cinematv.block.TicketMachineBlockEntity>> TICKET_MACHINE_BE =
             BLOCK_ENTITIES.register("ticket_machine", () -> BlockEntityType.Builder.of(
                     com.cinematv.block.TicketMachineBlockEntity::new, TICKET_MACHINE.get()).build(null));
-    public static final RegistryObject<Block> BAR_REGISTER = BLOCKS.register("bar_register",
-            () -> new com.cinematv.block.BarRegisterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
-                    .strength(2f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 4)));
-    public static final RegistryObject<Item> BAR_REGISTER_ITEM = ITEMS.register("bar_register",
-            () -> new BlockItem(BAR_REGISTER.get(), new Item.Properties()));
-    @SuppressWarnings("DataFlowIssue")
-    public static final RegistryObject<BlockEntityType<com.cinematv.block.BarRegisterBlockEntity>> BAR_REGISTER_BE =
-            BLOCK_ENTITIES.register("bar_register", () -> BlockEntityType.Builder.of(
-                    com.cinematv.block.BarRegisterBlockEntity::new, BAR_REGISTER.get()).build(null));
     public static final RegistryObject<Block> TICKET_SCANNER = BLOCKS.register("ticket_scanner",
             () -> new com.cinematv.block.TicketScannerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
                     .strength(2f).sound(SoundType.METAL).noOcclusion()
@@ -246,7 +240,6 @@ public class CinemaTV {
                 out.accept(HEADSET.get());
                 out.accept(TICKET_MACHINE_ITEM.get());
                 out.accept(TICKET_SCANNER_ITEM.get());
-                out.accept(BAR_REGISTER_ITEM.get());
                 out.accept(BARMAN_SPAWN.get());
                 out.accept(DANCER_SPAWN.get());
                 out.accept(ENTRY_TICKET.get());
@@ -288,6 +281,7 @@ public class CinemaTV {
         });
 
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, DrunkConfig.SPEC);
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             com.cinematv.client.ClientSetup.init(modBus);

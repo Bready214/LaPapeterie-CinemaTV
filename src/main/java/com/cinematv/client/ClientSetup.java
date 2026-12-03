@@ -27,7 +27,11 @@ public final class ClientSetup {
             for (var it : java.util.List.of(CinemaTV.GLASS_ITEM.get(), CinemaTV.FLUTE_ITEM.get()))
                 net.minecraft.client.renderer.item.ItemProperties.register(it,
                         new net.minecraft.resources.ResourceLocation(CinemaTV.MODID, "filled"),
-                        (s, l, en, i) -> com.cinematv.drink.GlassItem.contents(s).empty() ? 0f : 1f);
+                        (s, l, en, i) -> {
+                            // Niveau de la boisson (modèles 3D à 4 hauteurs), synchronisé avec le contenu réel
+                            var c = com.cinematv.drink.GlassItem.contents(s);
+                            return c.empty() ? 0f : Math.max(0.13f, Math.min(1f, c.doses.size() / (float) com.cinematv.drink.GlassContents.MAX));
+                        });
         }));
         modBus.addListener((net.minecraftforge.client.event.RegisterColorHandlersEvent.Item e) ->
                 e.register((s, layer) -> layer == 0 && !com.cinematv.drink.GlassItem.contents(s).empty() ? 0xFF000000 | com.cinematv.drink.GlassItem.contents(s).color() : -1, CinemaTV.GLASS_ITEM.get(), CinemaTV.FLUTE_ITEM.get()));

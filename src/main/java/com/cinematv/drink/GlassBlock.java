@@ -84,17 +84,11 @@ public class GlassBlock extends BaseEntityBlock {
         int i = be.nearest(hit.getLocation(), false);
         if (i < 0) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        boolean full = be.isGlass(i) && !be.glass(i).empty();
-        if (full && !p.isShiftKeyDown()) {
-            GlassContents drunk = be.glass(i);
-            be.setGlass(i, new GlassContents());
-            if (p instanceof ServerPlayer sp) Drunk.drank(sp, drunk);
-        } else {
-            ItemStack it = be.take(i);
-            if (!p.getInventory().add(it)) p.drop(it, false);
-            level.playSound(null, pos, SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 0.6f, 1.6f);
-            if (be.count() == 0) level.removeBlock(pos, false);
-        }
+        // Clic droit : on récupère le verre (ou la bouteille) ; un verre ne se boit qu'en main.
+        ItemStack it = be.take(i);
+        if (!p.getInventory().add(it)) p.drop(it, false);
+        level.playSound(null, pos, SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 0.6f, 1.6f);
+        if (be.count() == 0) level.removeBlock(pos, false);
         return InteractionResult.CONSUME;
     }
 

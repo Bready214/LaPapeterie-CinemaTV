@@ -74,18 +74,15 @@ public class GlassRenderer implements BlockEntityRenderer<GlassBlockEntity> {
         box(ps, vc, glass, cx - r, y0, cz - r, cx + r, h, cz + r, 0.9f, 0.95f, 1f, 0.28f, light);
     }
 
-    /** Objet debout (bouteille) : son image en deux plans croisés, posée par le bas. */
+    /** Objet debout (bouteille) : son modèle 3D rond, posé par le bas. */
     public static void standing(PoseStack ps, MultiBufferSource buf, net.minecraft.world.item.ItemStack st, float x, float y, float z, float size, int light,
                                 net.minecraft.world.level.Level level) {
         var ir = Minecraft.getInstance().getItemRenderer();
-        for (int k = 0; k < 2; k++) {
-            ps.pushPose();
-            ps.translate(x, y + size / 2, z);
-            ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(45 + k * 90));
-            ps.scale(size, size, size);
-            ir.renderStatic(st, net.minecraft.world.item.ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, ps, buf, level, 0);
-            ps.popPose();
-        }
+        ps.pushPose();
+        ps.translate(x, y + size / 2, z);
+        ps.scale(size * 1.6f, size * 1.6f, size * 1.6f);
+        ir.renderStatic(st, net.minecraft.world.item.ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, ps, buf, level, 0);
+        ps.popPose();
     }
 
     private static void box(PoseStack ps, VertexConsumer vc, TextureAtlasSprite s, float x0, float y0, float z0, float x1, float y1, float z1,

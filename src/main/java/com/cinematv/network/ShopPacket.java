@@ -40,8 +40,19 @@ public record ShopPacket(BlockPos pos, int op, CompoundTag settings, int index, 
         ServerPlayer player = ctx.get().getSender();
         if (player == null) return;
         var level = player.level();
-        if (!level.isLoaded(p.pos) || !(level.getBlockEntity(p.pos) instanceof ShopBlockEntity shop)) return;
+        if (!level.isLoaded(p.pos)) return;
         double d = player.distanceToSqr(p.pos.getCenter());
+        var raw = level.getBlockEntity(p.pos);
+        if (com.cinematv.compat.EcoBar.isClub(raw)) {
+            // Caisse Économie « boîte de nuit » : prix du bar (gérant) ou commande au barman
+            if (p.op == 0) {
+                if (d > 64 * 64 || p.settings == null || !com.cinematv.compat.EcoBar.canManage(player, raw)) return;
+                com.cinematv.compat.EcoBar.write(raw, p.settings);
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal("§aPrix du bar enregistrés"), true);
+            } else if (d <= 10 * 10) Sales.bar(player, com.cinematv.compat.EcoBar.read(raw), p.index, p.card, p.pin);
+            return;
+        }
+        if (!(raw instanceof ShopBlockEntity shop)) return;
         if (p.op == 0) {
             // Ordinateur de gestion : jusqu'à 64 blocs
             if (d > 64 * 64 || p.settings == null || !shop.canManage(player)) return;

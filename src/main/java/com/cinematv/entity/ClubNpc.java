@@ -1,6 +1,5 @@
 package com.cinematv.entity;
 
-import com.cinematv.block.BarRegisterBlockEntity;
 import com.cinematv.block.PoleBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -173,10 +172,8 @@ public class ClubNpc extends PathfinderMob {
     }
 
     private BlockPos nearestRegister() {
-        BlockPos me = blockPosition(), best = null;
-        for (BlockPos p : BlockPos.betweenClosed(me.offset(-4, -2, -4), me.offset(4, 2, 4)))
-            if (level().getBlockEntity(p) instanceof BarRegisterBlockEntity && (best == null || p.distSqr(me) < best.distSqr(me))) best = p.immutable();
-        return best;
+        // Caisse enregistreuse (La Papeterie Économie) réglée en « boîte de nuit »
+        return com.cinematv.compat.EcoBar.nearestClub(level(), blockPosition(), 4);
     }
 
     @Override

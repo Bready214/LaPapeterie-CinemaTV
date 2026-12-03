@@ -58,12 +58,9 @@ public class BottleItem extends Item {
         InteractionHand other = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         ItemStack glass = p.getItemInHand(other);
         if (!(glass.getItem() instanceof GlassItem)) {
-            // La bière se boit directement à la bouteille
-            if (drink == Drink.BIERE) {
-                p.startUsingItem(hand);
-                return InteractionResultHolder.consume(p.getItemInHand(hand));
-            }
-            return InteractionResultHolder.pass(p.getItemInHand(hand));
+            // Clic droit dans le vide : on boit au goulot
+            p.startUsingItem(hand);
+            return InteractionResultHolder.consume(p.getItemInHand(hand));
         }
         GlassContents c = GlassItem.contents(glass);
         if (c.full()) return InteractionResultHolder.fail(p.getItemInHand(hand));
@@ -86,17 +83,17 @@ public class BottleItem extends Item {
 
     @Override
     public net.minecraft.world.item.UseAnim getUseAnimation(ItemStack s) {
-        return drink == Drink.BIERE ? net.minecraft.world.item.UseAnim.DRINK : net.minecraft.world.item.UseAnim.NONE;
+        return net.minecraft.world.item.UseAnim.DRINK;
     }
 
     @Override
     public int getUseDuration(ItemStack s) {
-        return drink == Drink.BIERE ? 32 : 0;
+        return 32;
     }
 
     @Override
     public ItemStack finishUsingItem(ItemStack s, Level level, net.minecraft.world.entity.LivingEntity e) {
-        if (drink == Drink.BIERE && !level.isClientSide && e instanceof net.minecraft.server.level.ServerPlayer p) {
+        if (!level.isClientSide && e instanceof net.minecraft.server.level.ServerPlayer p) {
             GlassContents c = new GlassContents();
             c.doses.add(drink);
             Drunk.drank(p, c);
@@ -121,7 +118,7 @@ public class BottleItem extends Item {
         int left = s.getMaxDamage() - s.getDamageValue();
         tip.add(Component.literal(left + " verre" + (left > 1 ? "s" : "") + " restant" + (left > 1 ? "s" : "")).withStyle(ChatFormatting.GRAY));
         if (drink.alcohol) tip.add(Component.literal(drink.degree + "° · à consommer avec modération").withStyle(ChatFormatting.DARK_PURPLE));
-        if (drink == Drink.BIERE) tip.add(Component.literal("Clic droit maintenu pour boire à la bouteille").withStyle(ChatFormatting.DARK_GRAY));
+        tip.add(Component.literal("Clic droit maintenu dans le vide : boire au goulot").withStyle(ChatFormatting.DARK_GRAY));
         tip.add(Component.literal("Clic droit sur un verre pour le servir").withStyle(ChatFormatting.DARK_GRAY));
     }
 

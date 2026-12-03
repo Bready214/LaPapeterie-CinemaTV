@@ -1,6 +1,6 @@
 package com.cinematv.client.gui;
 
-import com.cinematv.block.BarRegisterBlockEntity;
+import com.cinematv.shop.BarPrices;
 import com.cinematv.compat.Eco;
 import com.cinematv.drink.Drink;
 import com.cinematv.network.ModNetwork;
@@ -13,12 +13,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 
-/** Réglages de la caisse du bar : entreprise, prix de chaque verre et de chaque bouteille (vide ou 0 = pas à la carte). */
+/** Prix du bar d'une caisse Économie « boîte de nuit » : prix de chaque verre et de chaque bouteille (vide ou 0 = pas à la carte). */
 public class BarRegisterScreen extends Screen {
     private final Screen parent;
     private final BlockPos pos;
-    private EditBox company;
-    private final EditBox[] glass = new EditBox[BarRegisterBlockEntity.MENU.length], bottle = new EditBox[BarRegisterBlockEntity.MENU.length];
+    private final EditBox[] glass = new EditBox[BarPrices.MENU.length], bottle = new EditBox[BarPrices.MENU.length];
     private int top;
 
     public BarRegisterScreen(Screen parent, BlockPos pos) {
@@ -27,8 +26,9 @@ public class BarRegisterScreen extends Screen {
         this.pos = pos;
     }
 
-    private BarRegisterBlockEntity be() {
-        return minecraft.level.getBlockEntity(pos) instanceof BarRegisterBlockEntity r ? r : null;
+    private BarPrices be() {
+        var be = minecraft.level.getBlockEntity(pos);
+        return com.cinematv.compat.EcoBar.isClub(be) ? com.cinematv.compat.EcoBar.read(be) : null;
     }
 
     private EditBox box(int x, int y, int w, String hint, String value) {
@@ -41,18 +41,13 @@ public class BarRegisterScreen extends Screen {
 
     @Override
     protected void init() {
-        BarRegisterBlockEntity r = be();
+        BarPrices r = be();
         if (r == null) {
             onClose();
             return;
         }
-        company = new EditBox(font, width / 2 - 100, 30, 200, 18, Component.literal("Nom de l'entreprise"));
-        company.setMaxLength(32);
-        company.setHint(Component.literal("Nom de l'entreprise"));
-        company.setValue(r.company);
-        addRenderableWidget(company);
-        top = 66;
-        int n = BarRegisterBlockEntity.MENU.length, half = (n + 1) / 2, colW = 210, x0 = width / 2 - colW;
+        top = 46;
+        int n = BarPrices.MENU.length, half = (n + 1) / 2, colW = 210, x0 = width / 2 - colW;
         for (int i = 0; i < n; i++) {
             int x = x0 + (i / half) * colW, y = top + (i % half) * 19;
             glass[i] = box(x + 100, y, 48, "Verre", r.glass[i] > 0 ? Eco.edit(r.glass[i]) : "");
@@ -64,9 +59,8 @@ public class BarRegisterScreen extends Screen {
 
     private void save() {
         CompoundTag t = new CompoundTag();
-        t.putString("Company", company.getValue());
-        for (int i = 0; i < BarRegisterBlockEntity.MENU.length; i++) {
-            String id = BarRegisterBlockEntity.MENU[i].id;
+        for (int i = 0; i < BarPrices.MENU.length; i++) {
+            String id = BarPrices.MENU[i].id;
             t.putLong("G_" + id, Math.max(0, Eco.parse(glass[i].getValue())));
             t.putLong("B_" + id, Math.max(0, Eco.parse(bottle[i].getValue())));
         }
@@ -81,14 +75,14 @@ public class BarRegisterScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         g.fill(0, 0, width, height, 0xCC000000);
-        g.drawCenteredString(font, "CAISSE DU BAR · PRIX (€)", width / 2, 12, 0xFFFFD54F);
-        int n = BarRegisterBlockEntity.MENU.length, half = (n + 1) / 2, colW = 210, x0 = width / 2 - colW;
+        g.drawCenteredString(font, "BOÎTE DE NUIT · PRIX DU BAR (€)", width / 2, 12, 0xFFFFD54F);
+        int n = BarPrices.MENU.length, half = (n + 1) / 2, colW = 210, x0 = width / 2 - colW;
         for (int c = 0; c < 2; c++) {
             g.drawString(font, "Verre", x0 + c * colW + 100, top - 11, 0xFFAAAAAA);
             g.drawString(font, "Bouteille", x0 + c * colW + 152, top - 11, 0xFFAAAAAA);
         }
         for (int i = 0; i < n; i++) {
-            Drink d = BarRegisterBlockEntity.MENU[i];
+            Drink d = BarPrices.MENU[i];
             int x = x0 + (i / half) * colW, y = top + (i % half) * 19;
             g.drawString(font, ShopScreen.Clip.fit(font, d.name + (d.alcohol ? " " + d.degree + "°" : ""), 95), x, y + 4, 0xFFFFFFFF);
         }

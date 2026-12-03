@@ -1,7 +1,6 @@
 package com.cinematv.shop;
 
 import com.cinematv.CinemaTV;
-import com.cinematv.block.BarRegisterBlockEntity;
 import com.cinematv.block.ShopBlockEntity;
 import com.cinematv.block.TicketMachineBlockEntity;
 import com.cinematv.compat.Cal;
@@ -22,18 +21,22 @@ public final class Sales {
 
     public static void buy(ServerPlayer p, ShopBlockEntity shop, int index, boolean card, String pin) {
         if (shop instanceof TicketMachineBlockEntity m) ticket(p, m, index, card, pin);
-        else if (shop instanceof BarRegisterBlockEntity r) bar(p, r, index, card, pin);
     }
 
     private static boolean pay(ServerPlayer p, ShopBlockEntity shop, long price, boolean card, String pin, String label) {
-        String err = Eco.pay(p, price, card, pin, shop.company() + " · " + label);
+        return pay(p, shop.getBlockPos(), shop.company(), shop.owner, shop.ownerName, price, card, pin, label);
+    }
+
+    private static boolean pay(ServerPlayer p, net.minecraft.core.BlockPos at, String company, java.util.UUID owner, String ownerName,
+                               long price, boolean card, String pin, String label) {
+        String err = Eco.pay(p, price, card, pin, company + " · " + label);
         if (err != null) {
             p.displayClientMessage(Component.literal("§c✖ " + err), true);
-            p.level().playSound(null, shop.getBlockPos(), SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 1f, 0.5f);
+            p.level().playSound(null, at, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 1f, 0.5f);
             return false;
         }
-        if (!p.getAbilities().instabuild) Eco.credit(shop.owner, shop.ownerName, price, label + " (" + p.getName().getString() + ")");
-        p.level().playSound(null, shop.getBlockPos(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.6f, 1.6f);
+        if (!p.getAbilities().instabuild && owner != null) Eco.credit(owner, ownerName, price, label + " (" + p.getName().getString() + ")");
+        p.level().playSound(null, at, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.6f, 1.6f);
         return true;
     }
 
@@ -62,27 +65,28 @@ public final class Sales {
         p.displayClientMessage(Component.literal("§aTicket imprimé le " + Cal.full(now) + " · valable jusqu'au " + Cal.full(until)), true);
     }
 
-    private static void bar(ServerPlayer p, BarRegisterBlockEntity r, int i, boolean card, String pin) {
-        int n = BarRegisterBlockEntity.MENU.length;
+    /** Commande au bar d'une caisse Économie « boîte de nuit » (via le barman). */
+    public static void bar(ServerPlayer p, BarPrices r, int i, boolean card, String pin) {
+        int n = BarPrices.MENU.length;
         int mix = i / 1000 - 1;
         i %= 1000;
         if (i < 0 || i >= 2 * n) return;
         boolean bottle = i >= n;
-        Drink d = BarRegisterBlockEntity.MENU[i % n];
+        Drink d = BarPrices.MENU[i % n];
         long price = bottle ? r.bottle[i % n] : r.glass[i % n];
         if (price <= 0) return;
         String label = (bottle ? "Bouteille de " : d == Drink.CHAMPAGNE ? "Coupe de " : "Verre de ") + d.name;
-        if (!pay(p, r, price, card, pin, label)) return;
+        if (!pay(p, r.pos, r.company, r.owner, r.ownerName, price, card, pin, label)) return;
         ItemStack s;
         if (bottle) s = new ItemStack(CinemaTV.BOTTLES.get(d).get());
         else {
             s = new ItemStack(d == Drink.CHAMPAGNE ? CinemaTV.FLUTE_ITEM.get() : CinemaTV.GLASS_ITEM.get());
             GlassContents c = new GlassContents();
-            if (mix >= 0 && mix < BarRegisterBlockEntity.MIXERS.length && BarRegisterBlockEntity.mixable(d)) {
+            if (mix >= 0 && mix < BarPrices.MIXERS.length && BarPrices.mixable(d)) {
                 c.doses.add(d);
-                for (int k = 0; k < 3; k++) c.doses.add(BarRegisterBlockEntity.MIXERS[mix]);
-                label += " · " + BarRegisterBlockEntity.MIXERS[mix].name;
-            } else for (int k = 0; k < BarRegisterBlockEntity.doses(d); k++) c.doses.add(d);
+                for (int k = 0; k < 3; k++) c.doses.add(BarPrices.MIXERS[mix]);
+                label += " · " + BarPrices.MIXERS[mix].name;
+            } else for (int k = 0; k < BarPrices.doses(d); k++) c.doses.add(d);
             GlassItem.setContents(s, c);
         }
         give(p, s);

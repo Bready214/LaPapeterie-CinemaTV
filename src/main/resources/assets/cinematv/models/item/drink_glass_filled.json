@@ -1,7 +1,0 @@
-{
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "cinematv:item/drink/glass_liquid",
-  "layer1": "cinematv:item/drink/glass"
- }
-}
