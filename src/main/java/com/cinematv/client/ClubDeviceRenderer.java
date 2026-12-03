@@ -52,12 +52,39 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
     @Override
     public void render(ClubDeviceBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
+        shelfItems(be, pose, buffers, light);
         Fx.beginClip(be.getLevel(), be.getBlockPos(), pose.last().pose());
         try {
             renderDevice(be, pose, buffers, light);
         } finally {
             Fx.endClip();
         }
+    }
+
+    /** Bouteilles et verres rangés sur les étagères du bar (5 en haut, 5 en bas). */
+    private static void shelfItems(ClubDeviceBlockEntity be, PoseStack pose, MultiBufferSource buffers, int light) {
+        BlockState st = be.getBlockState();
+        if (!(st.getBlock() instanceof ClubDeviceBlock b)
+                || (b.kind != ClubDeviceBlock.Kind.BAR_SHELF && b.kind != ClubDeviceBlock.Kind.GLASS_SHELF)) return;
+        float px = 1 / 16f;
+        pose.pushPose();
+        pose.translate(0.5, 0, 0.5);
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180 - st.getValue(ClubDeviceBlock.FACING).toYRot()));
+        for (int i = 0; i < 10; i++) {
+            var it = be.shelf[i];
+            if (it.isEmpty()) continue;
+            float x = com.cinematv.drink.Shelf.COLS[i % 5] * px - 0.5f, y = com.cinematv.drink.Shelf.ROWS[i / 5] * px,
+                    z = com.cinematv.drink.Shelf.DEPTH * px - 0.5f;
+            if (it.getItem() instanceof com.cinematv.drink.GlassItem)
+            {
+                pose.pushPose();
+                pose.translate(0, y, 0);
+                com.cinematv.client.drink.GlassRenderer.glass(pose, buffers, x, z, com.cinematv.drink.GlassItem.contents(it), light);
+                pose.popPose();
+            }
+            else com.cinematv.client.drink.GlassRenderer.standing(pose, buffers, it, x, y, z, 0.42f, light, be.getLevel());
+        }
+        pose.popPose();
     }
 
     private void renderDevice(ClubDeviceBlockEntity be, PoseStack pose, MultiBufferSource buffers, int light) {
@@ -93,7 +120,7 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
             case DJ_BOOTH -> djBooth(be, e, colorId, st.getValue(ClubDeviceBlock.FACING), now, pose, buffers, light);
             case MONITOR -> monitorScreen(be, on, st.getValue(ClubDeviceBlock.FACING), pose, buffers);
             case CAMERA -> camera(be, on, st.getValue(ClubDeviceBlock.FACING), hanging, now, pose, buffers, light);
-            case BAR_COUNTER, BAR_SHELF, NEON_SIGN, NEON_LOGO, NEON_TUBE -> {
+            case BAR_COUNTER, BAR_SHELF, GLASS_SHELF, NEON_SIGN, NEON_LOGO, NEON_TUBE -> {
                 barLights(be, block.kind, e, mode, colorId, st.getValue(ClubDeviceBlock.FACING), now, pose, buffers);
                 // Lumière colorée projetée autour des néons d'éclairage (mode Fixe uniquement, pour les performances)
                 if (block.kind == ClubDeviceBlock.Kind.NEON_TUBE && mode == StageLightBlock.Mode.STATIC) {
@@ -768,13 +795,13 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
                 Fx.quad(vc, m, -0.5f, 0.01f, z, 0.5f, 0.01f, z, 0.5f, 0.01f, 0.85f, -0.5f, 0.01f, 0.85f,
                         r, g, b, 0.45f * level, 0f);                                     // reflet au sol
             }
-            case BAR_SHELF -> {
+            case BAR_SHELF, GLASS_SHELF -> {
                 float edge = 0.5f - 9 * px + 0.003f, back = 0.5f - 15 * px + 0.003f;
-                for (int y : new int[]{1, 6, 11}) {
+                for (int y : new int[]{1, 8, 15}) {
                     Fx.quad(vc, m, -7 * px, y * px, edge, 7 * px, y * px, edge, 7 * px, (y + 1) * px, edge, -7 * px, (y + 1) * px, edge,
                             r, g, b, level, level);                                      // chant lumineux des planches
                 }
-                for (int y : new int[]{6, 11, 16}) {
+                for (int y : new int[]{8, 15}) {
                     Fx.quad(vc, m, -7 * px, (y - 4) * px, back, 7 * px, (y - 4) * px, back, 7 * px, y * px, back, -7 * px, y * px, back,
                             r, g, b, 0f, 0.5f * level);                                   // halo sur le fond, sous chaque planche
                 }

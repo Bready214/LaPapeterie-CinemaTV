@@ -74,5 +74,6 @@
  "item.cinematv.bottle_grenadine": "Bouteille de sirop de grenadine",
  "block.cinematv.drink_glass": "Verre",
  "item.cinematv.drink_glass": "Verre",
- "effect.cinematv.drunk": "Ivresse"
+ "effect.cinematv.drunk": "Ivresse",
+ "block.cinematv.glass_shelf": "Étagère à verres"
 }

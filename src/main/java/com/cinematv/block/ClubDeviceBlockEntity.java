@@ -321,9 +321,30 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
         return g * spkVolume / 100f;
     }
 
+    /** Étagères du bar : 10 emplacements (5 en haut, 5 en bas). */
+    public final net.minecraft.world.item.ItemStack[] shelf = new net.minecraft.world.item.ItemStack[10];
+    {
+        java.util.Arrays.fill(shelf, net.minecraft.world.item.ItemStack.EMPTY);
+    }
+
+    public void shelfChanged() {
+        setChanged();
+        if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
+        {
+            net.minecraft.nbt.ListTag sl = new net.minecraft.nbt.ListTag();
+            for (int i = 0; i < shelf.length; i++)
+                if (!shelf[i].isEmpty()) {
+                    CompoundTag it = shelf[i].save(new CompoundTag());
+                    it.putByte("Slot", (byte) i);
+                    sl.add(it);
+                }
+            if (!sl.isEmpty()) tag.put("Shelf", sl);
+        }
         if (!deviceName.isEmpty()) tag.putString("DevName", deviceName);
         if (linkedSource != null) tag.putLong("LinkSrc", linkedSource.asLong());
         if (kind().isSpeaker()) {
@@ -369,6 +390,12 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
+        java.util.Arrays.fill(shelf, net.minecraft.world.item.ItemStack.EMPTY);
+        for (net.minecraft.nbt.Tag x : tag.getList("Shelf", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            CompoundTag it = (CompoundTag) x;
+            int i = it.getByte("Slot");
+            if (i >= 0 && i < shelf.length) shelf[i] = net.minecraft.world.item.ItemStack.of(it);
+        }
         deviceName = NamedDevice.clean(tag.getString("DevName"));
         linkedSource = tag.contains("LinkSrc") ? BlockPos.of(tag.getLong("LinkSrc")) : null;
         if (tag.contains("SpkVol")) {

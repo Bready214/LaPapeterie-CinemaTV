@@ -53,6 +53,7 @@ public class ClubDeviceBlock extends BaseEntityBlock {
         DJ_BOOTH("dj_booth", false, DyeColor.CYAN, box(0, 0, 0, 16, 14, 16)),
         BAR_COUNTER("bar_counter", false, DyeColor.MAGENTA, Shapes.block()),
         BAR_SHELF("bar_shelf", false, DyeColor.LIGHT_BLUE, box(0, 0, 9, 16, 16, 16)),
+        GLASS_SHELF("glass_shelf", false, DyeColor.LIGHT_BLUE, box(0, 0, 9, 16, 16, 16)),
         NEON_SIGN("neon_sign", false, DyeColor.PINK, box(1, 4, 14.5, 15, 12, 16)),
         NEON_LOGO("neon_logo", false, DyeColor.PINK, box(4, 4, 15, 12, 12, 16)),
         NEON_TUBE("neon_tube", true, DyeColor.PINK, box(0, 0, 6.5, 16, 3, 9.5)),
@@ -85,7 +86,7 @@ public class ClubDeviceBlock extends BaseEntityBlock {
 
         /** Formes non symétriques : tournées selon l'orientation du bloc. */
         public boolean directional() {
-            return this == BAR_SHELF || this == NEON_SIGN || this == NEON_LOGO || this == LINE_ARRAY || this == STAGE_MONITOR
+            return this == BAR_SHELF || this == GLASS_SHELF || this == NEON_SIGN || this == NEON_LOGO || this == LINE_ARRAY || this == STAGE_MONITOR
                     || this == NEON_TUBE || this == MONITOR || this == COMPUTER || this == UV_CANNON;
         }
 
@@ -102,7 +103,7 @@ public class ClubDeviceBlock extends BaseEntityBlock {
 
         /** Éclairage décoratif : reste allumé (doucement) même sans musique. */
         public boolean ambient() {
-            return this == BAR_COUNTER || this == BAR_SHELF || this == NEON_SIGN || this == NEON_LOGO || this == NEON_TUBE;
+            return this == BAR_COUNTER || this == BAR_SHELF || this == GLASS_SHELF || this == NEON_SIGN || this == NEON_LOGO || this == NEON_TUBE;
         }
 
         private static VoxelShape flip(VoxelShape s) {
@@ -186,8 +187,23 @@ public class ClubDeviceBlock extends BaseEntityBlock {
 
     @Override
     @SuppressWarnings("deprecation")
+    public void onRemove(BlockState s, Level level, BlockPos pos, BlockState ns, boolean moving) {
+        if (!s.is(ns.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof ClubDeviceBlockEntity be)
+            for (var it : be.shelf)
+                if (!it.isEmpty()) net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, it.copy());
+        super.onRemove(s, level, pos, ns, moving);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
+        if ((kind == Kind.BAR_SHELF || kind == Kind.GLASS_SHELF)
+                && !(player.getItemInHand(hand).getItem() instanceof com.cinematv.item.ConfigToolItem)
+                && level.getBlockEntity(pos) instanceof ClubDeviceBlockEntity shelf) {
+            InteractionResult r = com.cinematv.drink.Shelf.use(shelf, kind == Kind.BAR_SHELF, state.getValue(FACING), player, hand, hit);
+            if (r != InteractionResult.PASS) return r;
+        }
         if (kind == Kind.COMPUTER && !player.isShiftKeyDown()
                 && !(player.getItemInHand(hand).getItem() instanceof com.cinematv.item.ConfigToolItem)) {
             if (level.isClientSide) {

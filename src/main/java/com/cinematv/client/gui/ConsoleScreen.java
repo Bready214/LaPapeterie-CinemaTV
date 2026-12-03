@@ -515,7 +515,7 @@ public class ConsoleScreen extends Screen {
                 case CONFETTI_CANNON -> "C";
                 case DJ_BOOTH -> "P";
                 case BAR_COUNTER -> "=";
-                case BAR_SHELF -> "É";
+                case BAR_SHELF, GLASS_SHELF -> "É";
                 case NEON_SIGN, NEON_LOGO, NEON_TUBE -> "N";
                 case CAMERA -> "K";
                 case MONITOR -> "M";

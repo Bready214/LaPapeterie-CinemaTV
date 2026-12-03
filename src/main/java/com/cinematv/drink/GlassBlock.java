@@ -21,15 +21,15 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Bloc de verres (1 à 4) posé sur n'importe quel bloc ; sur une table basse (table VIP…), les verres descendent sur
- * le plateau. Clic droit main vide : boire le verre visé. Accroupi main vide : le reprendre.
+ * Verres et bouteilles posés sur un bloc (4 coins). Sur une table basse (table VIP…), ils descendent sur le plateau.
+ * Main vide : boire le verre visé ; accroupi (ou bouteille / verre vide) : le reprendre.
  */
 public class GlassBlock extends BaseEntityBlock {
     public GlassBlock(Properties p) {
         super(p);
     }
 
-    /** Décalage vertical (en blocs, ≤ 0) pour poser les verres sur le dessus du bloc du dessous. */
+    /** Décalage vertical (en blocs, ≤ 0) pour poser sur le dessus du bloc du dessous. */
     public static double drop(BlockGetter level, BlockPos pos) {
         BlockState below = level.getBlockState(pos.below());
         if (below.getBlock() instanceof GlassBlock) return 0;
@@ -52,14 +52,16 @@ public class GlassBlock extends BaseEntityBlock {
     @Override
     @SuppressWarnings("deprecation")
     public VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        int n = level.getBlockEntity(pos) instanceof GlassBlockEntity be ? Math.max(1, be.count()) : 1;
         double dy = drop(level, pos) * 16;
         VoxelShape out = Shapes.empty();
-        for (int i = 0; i < n; i++) {
-            double[] c = GlassBlockEntity.spot(i, n);
-            out = Shapes.or(out, box(c[0] * 16 - 2.5, dy, c[1] * 16 - 2.5, c[0] * 16 + 2.5, dy + 7, c[1] * 16 + 2.5).move(0, 0, 0));
-        }
-        return out.isEmpty() ? box(5, 0, 5, 11, 7, 11) : out;
+        if (level.getBlockEntity(pos) instanceof GlassBlockEntity be)
+            for (int i = 0; i < GlassBlockEntity.MAX; i++) {
+                if (be.get(i).isEmpty()) continue;
+                double[] c = GlassBlockEntity.spot(i);
+                double h = be.isGlass(i) ? 5 : 8.5, r = be.isGlass(i) ? 1.8 : 1.6;
+                out = Shapes.or(out, box(c[0] * 16 - r, Math.max(-16, dy), c[1] * 16 - r, c[0] * 16 + r, Math.max(-16, dy) + h, c[1] * 16 + r));
+            }
+        return out.isEmpty() ? box(6, 0, 6, 10, 4, 10) : out;
     }
 
     @Override
@@ -79,23 +81,19 @@ public class GlassBlock extends BaseEntityBlock {
     public InteractionResult use(BlockState s, Level level, BlockPos pos, Player p, InteractionHand hand, BlockHitResult hit) {
         if (!p.getItemInHand(hand).isEmpty()) return InteractionResult.PASS;
         if (!(level.getBlockEntity(pos) instanceof GlassBlockEntity be)) return InteractionResult.PASS;
-        int i = be.nearest(hit.getLocation());
+        int i = be.nearest(hit.getLocation(), false);
         if (i < 0) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        GlassContents c = be.glass(i);
-        if (p.isShiftKeyDown()) {
-            // Reprendre le verre (avec son contenu)
-            ItemStack it = new ItemStack(com.cinematv.CinemaTV.GLASS_ITEM.get());
-            GlassItem.setContents(it, c);
-            be.remove(i);
+        boolean full = be.isGlass(i) && !be.glass(i).empty();
+        if (full && !p.isShiftKeyDown()) {
+            GlassContents drunk = be.glass(i);
+            be.setGlass(i, new GlassContents());
+            if (p instanceof ServerPlayer sp) Drunk.drank(sp, drunk);
+        } else {
+            ItemStack it = be.take(i);
             if (!p.getInventory().add(it)) p.drop(it, false);
             level.playSound(null, pos, SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 0.6f, 1.6f);
             if (be.count() == 0) level.removeBlock(pos, false);
-        } else if (!c.empty()) {
-            GlassContents drunk = GlassContents.load(c.save());
-            c.doses.clear();
-            be.changed();
-            if (p instanceof ServerPlayer sp) Drunk.drank(sp, drunk);
         }
         return InteractionResult.CONSUME;
     }
@@ -104,11 +102,9 @@ public class GlassBlock extends BaseEntityBlock {
     @SuppressWarnings("deprecation")
     public void onRemove(BlockState s, Level level, BlockPos pos, BlockState ns, boolean moving) {
         if (!s.is(ns.getBlock()) && level.getBlockEntity(pos) instanceof GlassBlockEntity be && !level.isClientSide) {
-            for (int i = 0; i < be.count(); i++) {
-                ItemStack it = new ItemStack(com.cinematv.CinemaTV.GLASS_ITEM.get());
-                GlassItem.setContents(it, be.glass(i));
-                net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, it);
-            }
+            for (int i = 0; i < GlassBlockEntity.MAX; i++)
+                if (!be.get(i).isEmpty())
+                    net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, be.get(i).copy());
         }
         super.onRemove(s, level, pos, ns, moving);
     }

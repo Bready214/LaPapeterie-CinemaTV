@@ -27,29 +27,46 @@ public class GlassRenderer implements BlockEntityRenderer<GlassBlockEntity> {
 
     @Override
     public void render(GlassBlockEntity be, float pt, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
-        int n = be.count();
-        if (n == 0) return;
+        if (be.count() == 0) return;
         double dy = GlassBlock.drop(be.getLevel(), be.getBlockPos());
-        VertexConsumer vc = buf.getBuffer(RenderType.translucent());
-        TextureAtlasSprite white = sprite("minecraft:block/white_concrete"), glass = sprite("minecraft:block/white_stained_glass");
         ps.pushPose();
         ps.translate(0, dy, 0);
-        for (int i = 0; i < n; i++) {
-            double[] c = GlassBlockEntity.spot(i, n);
-            float cx = (float) c[0], cz = (float) c[1], r = 2.2f / 16, h = 7f / 16, base = 0.5f / 16;
-            GlassContents g = be.glass(i);
-            // Boisson
-            if (!g.empty()) {
-                int col = g.color();
-                float lh = base + (h - base - 0.8f / 16) * g.doses.size() / GlassContents.MAX;
-                float rr = (col >> 16 & 0xFF) / 255f, gg = (col >> 8 & 0xFF) / 255f, bb = (col & 0xFF) / 255f;
-                box(ps, vc, white, cx - r + 0.4f / 16, base, cz - r + 0.4f / 16, cx + r - 0.4f / 16, lh, cz + r - 0.4f / 16, rr, gg, bb, 0.85f, light);
-            }
-            // Fond épais et parois
-            box(ps, vc, glass, cx - r, 0, cz - r, cx + r, base, cz + r, 0.9f, 0.95f, 1f, 0.55f, light);
-            box(ps, vc, glass, cx - r, 0, cz - r, cx + r, h, cz + r, 0.9f, 0.95f, 1f, 0.28f, light);
+        for (int i = 0; i < GlassBlockEntity.MAX; i++) {
+            if (be.get(i).isEmpty()) continue;
+            double[] c = GlassBlockEntity.spot(i);
+            if (be.isGlass(i)) glass(ps, buf, (float) c[0], (float) c[1], be.glass(i), light);
+            else standing(ps, buf, be.get(i), (float) c[0], 0, (float) c[1], 0.55f, light, be.getLevel());
         }
         ps.popPose();
+    }
+
+    /** Un verre : fond épais, parois translucides et boisson à la bonne hauteur. */
+    public static void glass(PoseStack ps, MultiBufferSource buf, float cx, float cz, GlassContents g, int light) {
+        VertexConsumer vc = buf.getBuffer(RenderType.translucent());
+        TextureAtlasSprite white = sprite("minecraft:block/white_concrete"), glass = sprite("minecraft:block/white_stained_glass");
+        float r = 1.8f / 16, h = 5f / 16, base = 0.5f / 16;
+        if (!g.empty()) {
+            int col = g.color();
+            float lh = base + (h - base - 0.6f / 16) * g.doses.size() / GlassContents.MAX;
+            float rr = (col >> 16 & 0xFF) / 255f, gg = (col >> 8 & 0xFF) / 255f, bb = (col & 0xFF) / 255f;
+            box(ps, vc, white, cx - r + 0.3f / 16, base, cz - r + 0.3f / 16, cx + r - 0.3f / 16, lh, cz + r - 0.3f / 16, rr, gg, bb, 0.85f, light);
+        }
+        box(ps, vc, glass, cx - r, 0, cz - r, cx + r, base, cz + r, 0.9f, 0.95f, 1f, 0.55f, light);
+        box(ps, vc, glass, cx - r, 0, cz - r, cx + r, h, cz + r, 0.9f, 0.95f, 1f, 0.28f, light);
+    }
+
+    /** Objet debout (bouteille) : son image en deux plans croisés, posée par le bas. */
+    public static void standing(PoseStack ps, MultiBufferSource buf, net.minecraft.world.item.ItemStack st, float x, float y, float z, float size, int light,
+                                net.minecraft.world.level.Level level) {
+        var ir = Minecraft.getInstance().getItemRenderer();
+        for (int k = 0; k < 2; k++) {
+            ps.pushPose();
+            ps.translate(x, y + size / 2, z);
+            ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(45 + k * 90));
+            ps.scale(size, size, size);
+            ir.renderStatic(st, net.minecraft.world.item.ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, ps, buf, level, 0);
+            ps.popPose();
+        }
     }
 
     private static void box(PoseStack ps, VertexConsumer vc, TextureAtlasSprite s, float x0, float y0, float z0, float x1, float y1, float z1,

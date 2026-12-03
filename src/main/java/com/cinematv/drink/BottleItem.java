@@ -29,24 +29,27 @@ public class BottleItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         Level level = ctx.getLevel();
-        if (!(level.getBlockState(ctx.getClickedPos()).getBlock() instanceof GlassBlock)) return InteractionResult.PASS;
-        if (level.getBlockEntity(ctx.getClickedPos()) instanceof GlassBlockEntity be) {
-            int i = be.nearest(ctx.getClickLocation());
-            if (i < 0) return InteractionResult.PASS;
-            GlassContents c = be.glass(i);
-            if (c.full()) {
-                if (ctx.getPlayer() != null && !level.isClientSide) ctx.getPlayer().displayClientMessage(Component.literal("Le verre est plein"), true);
+        var pos = ctx.getClickedPos();
+        if (!(level.getBlockEntity(pos) instanceof GlassBlockEntity) && ctx.getClickedFace() == net.minecraft.core.Direction.UP
+                && level.getBlockEntity(pos.above()) instanceof GlassBlockEntity) pos = pos.above();
+        if (level.getBlockEntity(pos) instanceof GlassBlockEntity be) {
+            int i = be.nearest(ctx.getClickLocation(), false);
+            if (i >= 0 && be.isGlass(i)) {
+                GlassContents c = be.glass(i);
+                if (c.full()) {
+                    if (ctx.getPlayer() != null && !level.isClientSide) ctx.getPlayer().displayClientMessage(Component.literal("Le verre est plein"), true);
+                    return InteractionResult.sidedSuccess(level.isClientSide);
+                }
+                if (!level.isClientSide) {
+                    c.doses.add(drink);
+                    be.setGlass(i, c);
+                    pour(level, ctx.getPlayer(), ctx.getItemInHand(), ctx.getHand());
+                    level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.7f, 1.3f);
+                }
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
-            if (!level.isClientSide) {
-                c.doses.add(drink);
-                be.changed();
-                pour(level, ctx.getPlayer(), ctx.getItemInHand(), ctx.getHand());
-                level.playSound(null, ctx.getClickedPos(), SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.7f, 1.3f);
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        return InteractionResult.PASS;
+        return Placing.place(ctx);
     }
 
     @Override

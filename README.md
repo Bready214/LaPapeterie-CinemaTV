@@ -44,9 +44,10 @@
 - Décor de cinéma, salle de spectacle et bar : sièges, canapés VIP, comptoirs, néons, toilettes et éléments de construction.
 - Caméras, moniteurs, ordinateur de gestion et équipements de billetterie.
 
-### 🍸 Bar (1.10.0)
+### 🍸 Bar (1.10.0 → 1.11.0)
 - **12 bouteilles** fabricables en survie : vodka, whisky, rhum, pastis, bière, champagne, jus d'orange, jus de pomme, cola, soda à l'orange, limonade, sirop de grenadine. Avec **Croptopia**, ses fruits et céréales (orange, citron, raisin, orge…) servent aux recettes ; sinon, des ingrédients vanilla.
-- **Verres** (3 vitres → 4 verres) : à poser sur n'importe quel bloc, jusqu'à **4 verres par bloc** ; sur une table VIP ils se posent sur le plateau. Bouteille + clic droit sur un verre = une dose (4 max, mélanges possibles). Clic droit main vide = boire ; accroupi = reprendre le verre.
+- **Verres et bouteilles** (3 vitres → 4 verres) : à poser sur **n'importe quel bloc**, un par coin, **4 maximum par bloc** (verres et bouteilles mélangés) ; sur une table VIP ils se posent sur le plateau.
+- **Étagère à bouteilles** (vide à la pose) et **étagère à verres** : 5 emplacements en haut, 5 en bas, objets visibles. Objet en main + clic droit = ranger dans la case visée ; main vide = reprendre. Bouteille + clic droit sur un verre = une dose (4 max, mélanges possibles). Clic droit main vide = boire ; accroupi = reprendre le verre.
 - **Ivresse** : à partir de 3 verres d'alcool, la caméra tangue (3 verres ≈ 2 min, 10 verres = 10 min).
 - Le son du club (enceintes, tables DJ, écrans) peut être enregistré dans les vidéos de MinePhone.
 

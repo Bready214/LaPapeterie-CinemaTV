@@ -35,30 +35,7 @@ public class GlassItem extends BlockItem {
 
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
-        // Sur un bloc de verres : on ajoute ce verre au groupe
-        Level level = ctx.getLevel();
-        var pos = ctx.getClickedPos();
-        if (level.getBlockEntity(pos) instanceof GlassBlockEntity be) {
-            if (be.count() >= GlassBlockEntity.MAX) return InteractionResult.FAIL;
-            if (!level.isClientSide) {
-                be.add(contents(ctx.getItemInHand()));
-                if (ctx.getPlayer() == null || !ctx.getPlayer().getAbilities().instabuild) ctx.getItemInHand().shrink(1);
-                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.GLASS_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 0.6f, 1.6f);
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        }
-        return super.useOn(ctx);
-    }
-
-    @Override
-    public InteractionResult place(BlockPlaceContext ctx) {
-        ItemStack copy = ctx.getItemInHand().copy();
-        InteractionResult r = super.place(ctx);
-        if (r.consumesAction() && ctx.getLevel().getBlockEntity(ctx.getClickedPos()) instanceof GlassBlockEntity be && !ctx.getLevel().isClientSide) {
-            be.clear();
-            be.add(contents(copy));
-        }
-        return r;
+        return Placing.place(ctx);
     }
 
     @Override
