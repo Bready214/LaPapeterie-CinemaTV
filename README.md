@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.9.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.12.0-6C5CE7)
 
 </div>
 
@@ -44,11 +44,20 @@
 - Décor de cinéma, salle de spectacle et bar : sièges, canapés VIP, comptoirs, néons, toilettes et éléments de construction.
 - Caméras, moniteurs, ordinateur de gestion et équipements de billetterie.
 
-### 🍸 Bar (1.10.0 → 1.11.0)
+### 🍸 Bar (1.10.0 → 1.12.0)
 - **12 bouteilles** fabricables en survie : vodka, whisky, rhum, pastis, bière, champagne, jus d'orange, jus de pomme, cola, soda à l'orange, limonade, sirop de grenadine. Avec **Croptopia**, ses fruits et céréales (orange, citron, raisin, orge…) servent aux recettes ; sinon, des ingrédients vanilla.
 - **Verres et bouteilles** (3 vitres → 4 verres) : à poser sur **n'importe quel bloc**, un par coin, **4 maximum par bloc** (verres et bouteilles mélangés) ; sur une table VIP ils se posent sur le plateau.
 - **Étagère à bouteilles** (vide à la pose) et **étagère à verres** : 5 emplacements en haut, 5 en bas, objets visibles. Objet en main + clic droit = ranger dans la case visée ; main vide = reprendre. Bouteille + clic droit sur un verre = une dose (4 max, mélanges possibles). Clic droit main vide = boire ; accroupi = reprendre le verre.
-- **Ivresse** : à partir de 3 verres d'alcool, la caméra tangue (3 verres ≈ 2 min, 10 verres = 10 min).
+- **Ivresse selon le degré** : chaque alcool a son degré (vodka/whisky/rhum 40°, pastis 45°, champagne 12°, bière 5°). L'effet dépend de l'alcool réellement bu : un verre de whisky pur (4 doses) est bien plus fort qu'une dose de whisky allongée au cola. Le taux baisse d'une unité toutes les 2 minutes.
+- **Bière à la bouteille** (clic droit maintenu) et **flûte à champagne**.
+- **Caisse du bar** : clic droit pour commander un verre ou une bouteille, payé en **espèces ou par carte** (La Papeterie - Économie). Prix de chaque verre et bouteille réglables dans l'**ordinateur de gestion** (appli BAR) ; recette versée au gérant.
+- **Personnel** : **barman** (clic droit = commander à la caisse la plus proche) et **danseuses** qui se promènent dans la boîte et dansent aux **barres de pole dance** (barre empilable, socle lumineux) avec l'emote Emotecraft « Casualonas (QSMP) » ou toute autre emote du dossier `emotes/`. Tenue, nom, danse, zone et rythme réglables avec l'outil de réglage.
+
+### 🎟️ Billetterie (1.12.0)
+- **Distributeur de tickets** : ticket journée, ticket semaine et **abonnement mensuel** prélevé automatiquement sur le compte bancaire (résiliable : accroupi + clic droit sur la carte). Paiement en espèces ou par carte.
+- Réglages dans l'ordinateur de gestion (appli BILLETTERIE) : **nom de l'entreprise**, prix et **durée de validité** de chaque formule.
+- Tickets datés avec le **calendrier du monde** de MinePhone (date et heure du jeu).
+- **Validateur** : ticket ou abonnement valide = **signal redstone** de 3 s (portes, portillons…).
 - Le son du club (enceintes, tables DJ, écrans) peut être enregistré dans les vidéos de MinePhone.
 
 ## 📦 Prérequis

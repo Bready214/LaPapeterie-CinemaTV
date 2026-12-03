@@ -139,6 +139,9 @@ dependencies {
     implementation fg.deobf("maven.modrinth:mcef:x91l6OKB")
     // Simple Voice Chat : API seulement (le mod est fourni par le modpack) — pour le micro
     compileOnly "de.maxhenkel.voicechat:voicechat-api:2.5.0"
+    // Danses des PNJ : classes « core » de playerAnimator et lecteur d'emotes d'Emotecraft (facultatifs en jeu)
+    compileOnly files('../Modpacks/Client/mods/player-animation-lib-forge-1.0.2-rc1+1.20.jar',
+            '../Modpacks/Client/mods/emotecraft-for-MC1.20.1-2.2.7-b.build.50-forge.jar')
     // Simple Voice Chat dans l'instance de test (pas inclus dans le jar)
     runtimeOnly fg.deobf("blank:voicechat-forge-1.20.1:2.6.27")
 

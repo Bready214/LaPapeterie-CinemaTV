@@ -68,6 +68,26 @@ public final class ClientHooks {
         if (mc.level != null) mc.setScreen(new com.cinematv.client.gui.TicketMachineScreen(pos));
     }
 
+    public static void openNpc(int id) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && mc.level.getEntity(id) instanceof com.cinematv.entity.ClubNpc n)
+            mc.setScreen(new com.cinematv.client.gui.NpcScreen(n));
+    }
+
+    public static void openShop(BlockPos pos) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) mc.setScreen(new com.cinematv.client.gui.ShopScreen(pos));
+    }
+
+    /** Réglages d'un appareil payant (distributeur ou caisse), depuis l'outil ou l'ordinateur de gestion. */
+    public static void openShopSettings(BlockPos pos) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        var be = mc.level.getBlockEntity(pos);
+        if (be instanceof com.cinematv.block.BarRegisterBlockEntity) mc.setScreen(new com.cinematv.client.gui.BarRegisterScreen(mc.screen, pos));
+        else if (be instanceof com.cinematv.block.TicketMachineBlockEntity) mc.setScreen(new com.cinematv.client.gui.TicketMachineScreen(mc.screen, pos));
+    }
+
     public static void openNeonSign(BlockPos pos) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) mc.setScreen(new com.cinematv.client.gui.NeonSignScreen(null, pos));

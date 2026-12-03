@@ -34,7 +34,10 @@ public class GlassRenderer implements BlockEntityRenderer<GlassBlockEntity> {
         for (int i = 0; i < GlassBlockEntity.MAX; i++) {
             if (be.get(i).isEmpty()) continue;
             double[] c = GlassBlockEntity.spot(i);
-            if (be.isGlass(i)) glass(ps, buf, (float) c[0], (float) c[1], be.glass(i), light);
+            if (be.isGlass(i)) {
+                if (com.cinematv.drink.GlassItem.isFlute(be.get(i))) flute(ps, buf, (float) c[0], (float) c[1], be.glass(i), light);
+                else glass(ps, buf, (float) c[0], (float) c[1], be.glass(i), light);
+            }
             else standing(ps, buf, be.get(i), (float) c[0], 0, (float) c[1], 0.55f, light, be.getLevel());
         }
         ps.popPose();
@@ -53,6 +56,22 @@ public class GlassRenderer implements BlockEntityRenderer<GlassBlockEntity> {
         }
         box(ps, vc, glass, cx - r, 0, cz - r, cx + r, base, cz + r, 0.9f, 0.95f, 1f, 0.55f, light);
         box(ps, vc, glass, cx - r, 0, cz - r, cx + r, h, cz + r, 0.9f, 0.95f, 1f, 0.28f, light);
+    }
+
+    /** Flûte à champagne : pied, tige fine et calice étroit et haut. */
+    public static void flute(PoseStack ps, MultiBufferSource buf, float cx, float cz, GlassContents g, int light) {
+        VertexConsumer vc = buf.getBuffer(RenderType.translucent());
+        TextureAtlasSprite white = sprite("minecraft:block/white_concrete"), glass = sprite("minecraft:block/white_stained_glass");
+        float p = 1f / 16, foot = 1.3f * p, stem = 0.25f * p, r = 0.9f * p, y0 = 3f * p, h = 8.5f * p;
+        box(ps, vc, glass, cx - foot, 0, cz - foot, cx + foot, 0.25f * p, cz + foot, 0.9f, 0.95f, 1f, 0.6f, light);
+        box(ps, vc, glass, cx - stem, 0.25f * p, cz - stem, cx + stem, y0, cz + stem, 0.9f, 0.95f, 1f, 0.6f, light);
+        if (!g.empty()) {
+            int col = g.color();
+            float lh = y0 + 0.2f * p + (h - y0 - 0.8f * p) * g.doses.size() / GlassContents.MAX;
+            box(ps, vc, white, cx - r + 0.2f * p, y0 + 0.2f * p, cz - r + 0.2f * p, cx + r - 0.2f * p, lh, cz + r - 0.2f * p,
+                    (col >> 16 & 0xFF) / 255f, (col >> 8 & 0xFF) / 255f, (col & 0xFF) / 255f, 0.8f, light);
+        }
+        box(ps, vc, glass, cx - r, y0, cz - r, cx + r, h, cz + r, 0.9f, 0.95f, 1f, 0.28f, light);
     }
 
     /** Objet debout (bouteille) : son image en deux plans croisés, posée par le bas. */

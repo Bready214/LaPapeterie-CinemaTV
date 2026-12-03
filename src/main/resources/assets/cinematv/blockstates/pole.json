@@ -1,19 +1,25 @@
 {
- "variants": {
-  "facing=north": {
-   "model": "cinematv:block/pole"
+ "multipart": [
+  {
+   "apply": {
+    "model": "cinematv:block/pole_shaft"
+   }
   },
-  "facing=east": {
-   "model": "cinematv:block/pole",
-   "y": 90
+  {
+   "when": {
+    "bottom": "true"
+   },
+   "apply": {
+    "model": "cinematv:block/pole_base"
+   }
   },
-  "facing=south": {
-   "model": "cinematv:block/pole",
-   "y": 180
-  },
-  "facing=west": {
-   "model": "cinematv:block/pole",
-   "y": 270
+  {
+   "when": {
+    "top": "true"
+   },
+   "apply": {
+    "model": "cinematv:block/pole_top"
+   }
   }
- }
+ ]
 }

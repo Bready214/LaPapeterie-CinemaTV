@@ -8,12 +8,14 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 
 /**
- * Ivresse : chaque verre alcoolisé compte. À partir de 3 verres, effet sur la caméra ; durée selon le nombre
- * de verres (3 → 2 min, 10 → 10 min, au-delà 1 min par verre). Sans nouveau verre, le compteur repart à zéro
- * à la fin de l'effet.
+ * Ivresse selon l'alcool réellement bu : chaque dose apporte des « unités » (degré × volume, voir
+ * {@link Drink#units()}). Un verre de whisky pur (4 doses) compte 4 fois plus qu'une dose de whisky allongée au cola.
+ * Le taux baisse d'une unité toutes les 2 minutes ; plus il est haut, plus l'effet est fort et long.
  */
 public final class Drunk {
-    private static final String KEY = "cinematv_drinks", LAST = "cinematv_lastDrink";
+    private static final String KEY = "cinematv_bac", LAST = "cinematv_lastDrink";
+    /** Ticks pour éliminer une unité. */
+    public static final int DECAY = 20 * 120;
 
     private Drunk() {}
 
@@ -23,32 +25,33 @@ public final class Drunk {
         }
     }
 
-    public static int minutes(int glasses) {
-        if (glasses < 3) return 0;
-        if (glasses >= 10) return glasses;
-        return Math.round(2 + (glasses - 3) * 8f / 7f);
+    public static float units(GlassContents c) {
+        float u = 0;
+        for (Drink d : c.doses) u += d.units();
+        return u;
     }
 
-    /** Le joueur vient de boire un verre (contenu déjà retiré). */
+    /** Le joueur vient de boire (contenu déjà retiré). */
     public static void drank(ServerPlayer p, GlassContents c) {
         p.level().playSound(null, p.blockPosition(), SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 0.8f, 1f);
         p.getFoodData().eat(1, 0.2f);
-        if (c.alcohol() == 0) return;
+        float add = units(c);
+        if (add <= 0) return;
         var data = p.getPersistentData();
         var eff = com.cinematv.CinemaTV.DRUNK.get();
         long now = p.level().getGameTime();
-        int n = data.getInt(KEY);
-        if (!p.hasEffect(eff) && now - data.getLong(LAST) > 20 * 60 * 5) n = 0; // l'ivresse est passée
-        n++;
-        data.putInt(KEY, n);
+        float before = Math.max(0, data.getFloat(KEY) - (now - data.getLong(LAST)) / (float) DECAY);
+        float bac = before + add;
+        data.putFloat(KEY, bac);
         data.putLong(LAST, now);
-        int min = minutes(n);
-        if (min > 0) {
-            int amp = Math.min(3, (n - 3) / 2);
-            p.addEffect(new MobEffectInstance(eff, min * 60 * 20, amp, false, false, true));
-            if (n == 3) p.displayClientMessage(Component.literal("§d🍸 Tu commences à être éméché…"), true);
-            else if (n == 6) p.displayClientMessage(Component.literal("§d🍸 Tu es bien ivre !"), true);
-            else if (n >= 10 && n % 2 == 0) p.displayClientMessage(Component.literal("§c🍸 Tu devrais arrêter de boire…"), true);
+        if (bac < 0.8f) return; // une petite bière ne fait rien
+        int amp = Math.min(4, (int) (bac / 2));
+        p.addEffect(new MobEffectInstance(eff, (int) (bac * DECAY), amp, false, false, true));
+        int ampBefore = before < 0.8f ? -1 : Math.min(4, (int) (before / 2));
+        if (amp != ampBefore) {
+            String[] msg = {"§d🍸 Tu commences à être éméché…", "§d🍸 Tu es pompette !", "§d🍸 Tu es bien ivre !",
+                    "§c🍸 Tu es complètement saoul…", "§c🍸 Tu devrais vraiment arrêter de boire…"};
+            p.displayClientMessage(Component.literal(msg[amp]), true);
         }
     }
 }

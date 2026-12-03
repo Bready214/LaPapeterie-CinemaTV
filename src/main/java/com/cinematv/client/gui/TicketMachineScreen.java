@@ -1,24 +1,37 @@
 package com.cinematv.client.gui;
 
 import com.cinematv.block.TicketMachineBlockEntity;
+import com.cinematv.compat.Eco;
 import com.cinematv.network.ModNetwork;
+import com.cinematv.network.ShopPacket;
 import com.cinematv.network.TicketMachinePacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 
-import java.time.LocalDate;
-
-/** Réglages du distributeur de tickets (ouvert avec l'outil de réglage) et impression de tickets personnalisés. */
+/**
+ * Réglages du distributeur (ordinateur de gestion ou outil de réglage) : entreprise, soirée, et pour chaque
+ * formule (journée, semaine, abonnement) son prix, sa durée de validité et son activation. Impression de tickets offerts.
+ */
 public class TicketMachineScreen extends Screen {
+    private final Screen parent;
     private final BlockPos pos;
-    private EditBox event, price, days, holder, from, until;
+    private EditBox company, event, holder, giftDays;
+    private final EditBox[] price = new EditBox[3], days = new EditBox[3];
+    private final boolean[] on = new boolean[3];
+    private int rowsY;
 
     public TicketMachineScreen(BlockPos pos) {
+        this(null, pos);
+    }
+
+    public TicketMachineScreen(Screen parent, BlockPos pos) {
         super(Component.literal("Distributeur de tickets"));
+        this.parent = parent;
         this.pos = pos;
     }
 
@@ -41,43 +54,73 @@ public class TicketMachineScreen extends Screen {
             onClose();
             return;
         }
-        int cx = width / 2, w = 240, x = cx - w / 2, y = 40;
-        event = box(x, y, w, "Nom de la soirée (ex. : Soirée Mousse)", m.event, 32);
-        y += 30;
-        price = box(x, y, 115, "Prix (pépites d'or)", String.valueOf(m.price), 3);
-        days = box(x + 125, y, 115, "Validité (jours)", String.valueOf(m.days), 3);
-        y += 24;
-        addRenderableWidget(Button.builder(Component.literal("Enregistrer les réglages"), b -> {
-            ModNetwork.CHANNEL.sendToServer(new TicketMachinePacket(pos, 0, event.getValue(), parse(price, 5), parse(days, 1), "", "", ""));
-            m.configure(event.getValue(), parse(price, 5), parse(days, 1));
-        }).bounds(x, y, w, 20).build());
-        y += 40;
-        holder = box(x, y, w, "Titulaire du ticket (pseudo ou nom)", "", 32);
-        y += 24;
-        String today = LocalDate.now().toString();
-        from = box(x, y, 115, "Du (AAAA-MM-JJ)", today, 10);
-        until = box(x + 125, y, 115, "Au (AAAA-MM-JJ)", today, 10);
-        y += 24;
-        addRenderableWidget(Button.builder(Component.literal("Imprimer ce ticket (gratuit)"), b ->
+        int cx = width / 2, w = 300, x = cx - w / 2, y = 34;
+        company = box(x, y, 145, "Nom de l'entreprise", m.company, 32);
+        event = box(x + 155, y, 145, "Soirée (facultatif)", m.event, 32);
+        y += 34;
+        rowsY = y;
+        for (int i = 0; i < 3; i++) {
+            on[i] = m.enabled[i];
+            final int k = i;
+            addRenderableWidget(Button.builder(label(i), b -> {
+                on[k] = !on[k];
+                b.setMessage(label(k));
+            }).bounds(x, y, 130, 18).build());
+            price[i] = box(x + 140, y, 75, "Prix €", Eco.edit(m.price[i]), 10);
+            days[i] = box(x + 225, y, 75, "Jours", String.valueOf(m.days[i]), 4);
+            y += 22;
+        }
+        y += 4;
+        addRenderableWidget(Button.builder(Component.literal("Enregistrer les réglages"), b -> save()).bounds(x, y, w, 20).build());
+        y += 34;
+        holder = box(x, y, 190, "Titulaire du ticket offert", "", 32);
+        giftDays = box(x + 200, y, 100, "Jours", "1", 4);
+        y += 22;
+        addRenderableWidget(Button.builder(Component.literal("Imprimer un ticket offert"), b ->
                 ModNetwork.CHANNEL.sendToServer(new TicketMachinePacket(pos, 1, event.getValue(), 0, 0,
-                        holder.getValue(), from.getValue().trim(), until.getValue().trim()))).bounds(x, y, w, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Terminé"), b -> onClose()).bounds(cx - 50, height - 28, 100, 20).build());
+                        holder.getValue(), "", giftDays.getValue()))).bounds(x, y, w, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Terminé"), b -> onClose()).bounds(cx - 50, height - 26, 100, 20).build());
     }
 
-    private static int parse(EditBox b, int def) {
-        try {
-            return Integer.parseInt(b.getValue().trim());
-        } catch (NumberFormatException e) {
-            return def;
+    private Component label(int i) {
+        return Component.literal((on[i] ? "§a✔ " : "§7✖ ") + TicketMachineBlockEntity.NAMES[i]);
+    }
+
+    private void save() {
+        TicketMachineBlockEntity m = be();
+        CompoundTag t = new CompoundTag();
+        t.putString("Company", company.getValue());
+        t.putString("Event", event.getValue());
+        for (int i = 0; i < 3; i++) {
+            long p = Eco.parse(price[i].getValue());
+            t.putLong("Price" + i, p < 0 ? (m != null ? m.price[i] : 0) : p);
+            int d;
+            try {
+                d = Integer.parseInt(days[i].getValue().trim());
+            } catch (NumberFormatException e) {
+                d = m != null ? m.days[i] : 1;
+            }
+            t.putInt("Days" + i, d);
+            t.putBoolean("On" + i, on[i]);
         }
+        ModNetwork.CHANNEL.sendToServer(ShopPacket.settings(pos, t));
+    }
+
+    @Override
+    public void onClose() {
+        minecraft.setScreen(parent);
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         g.fill(0, 0, width, height, 0xCC000000);
-        g.drawCenteredString(font, "DISTRIBUTEUR DE TICKETS", width / 2, 14, 0xFFFFD54F);
-        g.drawCenteredString(font, "Les joueurs paient en pépites d'or et reçoivent un ticket daté du jour", width / 2, 26, 0xFF888888);
-        g.drawCenteredString(font, "Ticket personnalisé (pour le staff, les invités…)", width / 2, 122, 0xFFAAAAAA);
+        g.drawCenteredString(font, "DISTRIBUTEUR DE TICKETS", width / 2, 12, 0xFFFFD54F);
+        g.drawCenteredString(font, "Paiement en espèces ou par carte (La Papeterie - Économie) · recette versée au gérant", width / 2, 22, 0xFF888888);
+        int x = width / 2 - 150;
+        g.drawString(font, "Formule", x, rowsY - 10, 0xFFAAAAAA);
+        g.drawString(font, "Prix (€)", x + 140, rowsY - 10, 0xFFAAAAAA);
+        g.drawString(font, "Validité (jours)", x + 225, rowsY - 10, 0xFFAAAAAA);
+        g.drawString(font, "Abonnement : prélevé automatiquement à chaque fin de période", x, rowsY + 3 * 22 + 30, 0xFF667788);
         super.render(g, mx, my, pt);
     }
 

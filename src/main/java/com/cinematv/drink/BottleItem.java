@@ -57,7 +57,14 @@ public class BottleItem extends Item {
         // Verre tenu dans l'autre main
         InteractionHand other = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         ItemStack glass = p.getItemInHand(other);
-        if (!(glass.getItem() instanceof GlassItem)) return InteractionResultHolder.pass(p.getItemInHand(hand));
+        if (!(glass.getItem() instanceof GlassItem)) {
+            // La bière se boit directement à la bouteille
+            if (drink == Drink.BIERE) {
+                p.startUsingItem(hand);
+                return InteractionResultHolder.consume(p.getItemInHand(hand));
+            }
+            return InteractionResultHolder.pass(p.getItemInHand(hand));
+        }
         GlassContents c = GlassItem.contents(glass);
         if (c.full()) return InteractionResultHolder.fail(p.getItemInHand(hand));
         if (!level.isClientSide) {
@@ -77,6 +84,30 @@ public class BottleItem extends Item {
         return InteractionResultHolder.sidedSuccess(p.getItemInHand(hand), level.isClientSide);
     }
 
+    @Override
+    public net.minecraft.world.item.UseAnim getUseAnimation(ItemStack s) {
+        return drink == Drink.BIERE ? net.minecraft.world.item.UseAnim.DRINK : net.minecraft.world.item.UseAnim.NONE;
+    }
+
+    @Override
+    public int getUseDuration(ItemStack s) {
+        return drink == Drink.BIERE ? 32 : 0;
+    }
+
+    @Override
+    public ItemStack finishUsingItem(ItemStack s, Level level, net.minecraft.world.entity.LivingEntity e) {
+        if (drink == Drink.BIERE && !level.isClientSide && e instanceof net.minecraft.server.level.ServerPlayer p) {
+            GlassContents c = new GlassContents();
+            c.doses.add(drink);
+            Drunk.drank(p, c);
+            if (!p.getAbilities().instabuild) {
+                s.setDamageValue(s.getDamageValue() + 1);
+                if (s.getDamageValue() >= s.getMaxDamage()) return new ItemStack(Items.GLASS_BOTTLE);
+            }
+        }
+        return s;
+    }
+
     private static void pour(Level level, Player p, ItemStack bottle, InteractionHand hand) {
         if (p == null || p.getAbilities().instabuild) return;
         bottle.setDamageValue(bottle.getDamageValue() + 1);
@@ -89,7 +120,8 @@ public class BottleItem extends Item {
     public void appendHoverText(ItemStack s, Level level, List<Component> tip, TooltipFlag flag) {
         int left = s.getMaxDamage() - s.getDamageValue();
         tip.add(Component.literal(left + " verre" + (left > 1 ? "s" : "") + " restant" + (left > 1 ? "s" : "")).withStyle(ChatFormatting.GRAY));
-        if (drink.alcohol) tip.add(Component.literal("Alcool · à consommer avec modération").withStyle(ChatFormatting.DARK_PURPLE));
+        if (drink.alcohol) tip.add(Component.literal(drink.degree + "° · à consommer avec modération").withStyle(ChatFormatting.DARK_PURPLE));
+        if (drink == Drink.BIERE) tip.add(Component.literal("Clic droit maintenu pour boire à la bouteille").withStyle(ChatFormatting.DARK_GRAY));
         tip.add(Component.literal("Clic droit sur un verre pour le servir").withStyle(ChatFormatting.DARK_GRAY));
     }
 

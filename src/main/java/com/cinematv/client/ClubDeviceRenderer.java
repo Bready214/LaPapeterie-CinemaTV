@@ -79,7 +79,8 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
             {
                 pose.pushPose();
                 pose.translate(0, y, 0);
-                com.cinematv.client.drink.GlassRenderer.glass(pose, buffers, x, z, com.cinematv.drink.GlassItem.contents(it), light);
+                if (com.cinematv.drink.GlassItem.isFlute(it)) com.cinematv.client.drink.GlassRenderer.flute(pose, buffers, x, z, com.cinematv.drink.GlassItem.contents(it), light);
+                else com.cinematv.client.drink.GlassRenderer.glass(pose, buffers, x, z, com.cinematv.drink.GlassItem.contents(it), light);
                 pose.popPose();
             }
             else com.cinematv.client.drink.GlassRenderer.standing(pose, buffers, it, x, y, z, 0.42f, light, be.getLevel());

@@ -94,6 +94,16 @@ public final class ModNetwork {
                 .decoder(TicketMachinePacket::decode)
                 .consumerMainThread(TicketMachinePacket::handle)
                 .add();
+        CHANNEL.messageBuilder(ShopPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ShopPacket::encode)
+                .decoder(ShopPacket::decode)
+                .consumerMainThread(ShopPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(NpcPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(NpcPacket::encode)
+                .decoder(NpcPacket::decode)
+                .consumerMainThread(NpcPacket::handle)
+                .add();
         CHANNEL.messageBuilder(MicCrowdPacket.class, id++)
                 .encoder(MicCrowdPacket::encode)
                 .decoder(MicCrowdPacket::decode)

@@ -18,15 +18,18 @@ public final class ClientSetup {
             e.registerBlockEntityRenderer(CinemaTV.CLUB_BE.get(), ClubDeviceRenderer::new);
             e.registerBlockEntityRenderer(CinemaTV.GLASS_BE.get(), com.cinematv.client.drink.GlassRenderer::new);
             e.registerEntityRenderer(CinemaTV.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+            e.registerEntityRenderer(CinemaTV.CLUB_NPC.get(), com.cinematv.client.npc.NpcRenderer::new);
         });
 
         // Verre : modèle « rempli » et couleur de la boisson
-        modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() ->
-                net.minecraft.client.renderer.item.ItemProperties.register(CinemaTV.GLASS_ITEM.get(),
+        modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> {
+            for (var it : java.util.List.of(CinemaTV.GLASS_ITEM.get(), CinemaTV.FLUTE_ITEM.get()))
+                net.minecraft.client.renderer.item.ItemProperties.register(it,
                         new net.minecraft.resources.ResourceLocation(CinemaTV.MODID, "filled"),
-                        (s, l, en, i) -> com.cinematv.drink.GlassItem.contents(s).empty() ? 0f : 1f)));
+                        (s, l, en, i) -> com.cinematv.drink.GlassItem.contents(s).empty() ? 0f : 1f);
+        }));
         modBus.addListener((net.minecraftforge.client.event.RegisterColorHandlersEvent.Item e) ->
-                e.register((s, layer) -> layer == 0 && !com.cinematv.drink.GlassItem.contents(s).empty() ? 0xFF000000 | com.cinematv.drink.GlassItem.contents(s).color() : -1, CinemaTV.GLASS_ITEM.get()));
+                e.register((s, layer) -> layer == 0 && !com.cinematv.drink.GlassItem.contents(s).empty() ? 0xFF000000 | com.cinematv.drink.GlassItem.contents(s).color() : -1, CinemaTV.GLASS_ITEM.get(), CinemaTV.FLUTE_ITEM.get()));
 
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
             if (e.phase == TickEvent.Phase.END) {

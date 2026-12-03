@@ -18,8 +18,25 @@ import java.util.List;
 
 /** Verre : se pose sur un bloc (jusqu'à 4 par bloc), se remplit avec une bouteille, se boit (clic droit maintenu). */
 public class GlassItem extends BlockItem {
+    /** Flûte à champagne : même fonctionnement, autre forme. */
+    public final boolean flute;
+
     public GlassItem(Block b, Properties p) {
+        this(b, p, false);
+    }
+
+    public GlassItem(Block b, Properties p, boolean flute) {
         super(b, p);
+        this.flute = flute;
+    }
+
+    @Override
+    public void registerBlocks(java.util.Map<Block, Item> map, Item item) {
+        if (!flute) super.registerBlocks(map, item); // le bloc « verre » reste associé au verre classique
+    }
+
+    public static boolean isFlute(ItemStack s) {
+        return s.getItem() instanceof GlassItem g && g.flute;
     }
 
     public static GlassContents contents(ItemStack s) {
@@ -73,7 +90,7 @@ public class GlassItem extends BlockItem {
     @Override
     public Component getName(ItemStack s) {
         GlassContents c = contents(s);
-        return c.empty() ? super.getName(s) : Component.literal("Verre de " + c.label());
+        return c.empty() ? super.getName(s) : Component.literal((flute ? "Flûte de " : "Verre de ") + c.label());
     }
 
     @Override

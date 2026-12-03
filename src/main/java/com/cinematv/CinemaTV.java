@@ -105,7 +105,10 @@ public class CinemaTV {
 
     static {
         for (DecorBlock.Kind kind : DecorBlock.Kind.values()) {
-            RegistryObject<Block> block = BLOCKS.register(kind.id, () -> kind == DecorBlock.Kind.VIP_SOFA || kind == DecorBlock.Kind.VIP_SOFA_END
+            RegistryObject<Block> block = BLOCKS.register(kind.id, () -> kind == DecorBlock.Kind.POLE
+                    ? new com.cinematv.block.PoleBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.8f)
+                            .sound(SoundType.METAL).noOcclusion().lightLevel(st -> st.getValue(com.cinematv.block.PoleBlock.BOTTOM) ? 7 : 0))
+                    : kind == DecorBlock.Kind.VIP_SOFA || kind == DecorBlock.Kind.VIP_SOFA_END
                     ? new com.cinematv.block.VipSofaBlock(kind, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.8f)
                             .sound(SoundType.WOOL).noOcclusion())
                     : new DecorBlock(kind,
@@ -137,10 +140,21 @@ public class CinemaTV {
                     .<com.cinematv.entity.SeatEntity>of(com.cinematv.entity.SeatEntity::new, net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.01f, 0.01f).noSummon().clientTrackingRange(10).build("seat"));
 
+    public static final RegistryObject<net.minecraft.world.entity.EntityType<com.cinematv.entity.ClubNpc>> CLUB_NPC =
+            ENTITIES.register("club_npc", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.cinematv.entity.ClubNpc>of(com.cinematv.entity.ClubNpc::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.6f, 1.8f).clientTrackingRange(10).build("club_npc"));
+    public static final RegistryObject<Item> BARMAN_SPAWN = ITEMS.register("barman",
+            () -> new com.cinematv.item.NpcSpawnItem(com.cinematv.entity.ClubNpc.BARMAN, new Item.Properties()));
+    public static final RegistryObject<Item> DANCER_SPAWN = ITEMS.register("dancer",
+            () -> new com.cinematv.item.NpcSpawnItem(com.cinematv.entity.ClubNpc.DANCER, new Item.Properties()));
+
     public static final RegistryObject<Item> CONFIG_TOOL = ITEMS.register("config_tool",
             () -> new com.cinematv.item.ConfigToolItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> ENTRY_TICKET = ITEMS.register("entry_ticket",
             () -> new com.cinematv.item.TicketItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> SUB_CARD = ITEMS.register("subscription_card",
+            () -> new com.cinematv.item.SubscriptionCardItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Block> TICKET_MACHINE = BLOCKS.register("ticket_machine",
             () -> new com.cinematv.block.TicketMachineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
                     .strength(3f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 6)));
@@ -150,6 +164,15 @@ public class CinemaTV {
     public static final RegistryObject<BlockEntityType<com.cinematv.block.TicketMachineBlockEntity>> TICKET_MACHINE_BE =
             BLOCK_ENTITIES.register("ticket_machine", () -> BlockEntityType.Builder.of(
                     com.cinematv.block.TicketMachineBlockEntity::new, TICKET_MACHINE.get()).build(null));
+    public static final RegistryObject<Block> BAR_REGISTER = BLOCKS.register("bar_register",
+            () -> new com.cinematv.block.BarRegisterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(2f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 4)));
+    public static final RegistryObject<Item> BAR_REGISTER_ITEM = ITEMS.register("bar_register",
+            () -> new BlockItem(BAR_REGISTER.get(), new Item.Properties()));
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.cinematv.block.BarRegisterBlockEntity>> BAR_REGISTER_BE =
+            BLOCK_ENTITIES.register("bar_register", () -> BlockEntityType.Builder.of(
+                    com.cinematv.block.BarRegisterBlockEntity::new, BAR_REGISTER.get()).build(null));
     public static final RegistryObject<Block> TICKET_SCANNER = BLOCKS.register("ticket_scanner",
             () -> new com.cinematv.block.TicketScannerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
                     .strength(2f).sound(SoundType.METAL).noOcclusion()
@@ -203,6 +226,8 @@ public class CinemaTV {
             BlockBehaviour.Properties.of().strength(0.2f).sound(SoundType.GLASS).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
     public static final RegistryObject<Item> GLASS_ITEM = ITEMS.register("drink_glass",
             () -> new com.cinematv.drink.GlassItem(GLASS.get(), new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> FLUTE_ITEM = ITEMS.register("champagne_flute",
+            () -> new com.cinematv.drink.GlassItem(GLASS.get(), new Item.Properties().stacksTo(16), true));
     public static final RegistryObject<BlockEntityType<com.cinematv.drink.GlassBlockEntity>> GLASS_BE = BLOCK_ENTITIES.register("drink_glass",
             () -> BlockEntityType.Builder.of(com.cinematv.drink.GlassBlockEntity::new, GLASS.get()).build(null));
 
@@ -221,7 +246,11 @@ public class CinemaTV {
                 out.accept(HEADSET.get());
                 out.accept(TICKET_MACHINE_ITEM.get());
                 out.accept(TICKET_SCANNER_ITEM.get());
+                out.accept(BAR_REGISTER_ITEM.get());
+                out.accept(BARMAN_SPAWN.get());
+                out.accept(DANCER_SPAWN.get());
                 out.accept(ENTRY_TICKET.get());
+                out.accept(SUB_CARD.get());
                 out.accept(TRUSS_ITEM.get());
                 out.accept(TRUSS_JUNCTION_ITEM.get());
                 out.accept(VENT_DUCT_ITEM.get());
@@ -231,6 +260,7 @@ public class CinemaTV {
                 CLUB_ITEMS.values().forEach(i -> out.accept(i.get()));
                 DECOR_ITEMS.values().forEach(i -> out.accept(i.get()));
                 out.accept(GLASS_ITEM.get());
+                out.accept(FLUTE_ITEM.get());
                 BOTTLES.values().forEach(i -> out.accept(i.get()));
             })
             .build());
@@ -244,12 +274,15 @@ public class CinemaTV {
         EFFECTS.register(modBus);
         ENTITIES.register(modBus);
         modBus.addListener(this::commonSetup);
+        modBus.addListener((net.minecraftforge.event.entity.EntityAttributeCreationEvent e) ->
+                e.put(CLUB_NPC.get(), com.cinematv.entity.ClubNpc.attributes().build()));
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.event.server.ServerStartingEvent e) -> com.cinematv.media.MediaStore.setServer(e.getServer()));
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ServerTickEvent e) -> {
             if (e.phase == net.minecraftforge.event.TickEvent.Phase.END) {
                 com.cinematv.media.MediaStore.tick();
                 com.cinematv.compat.MicRouter.tick(e.getServer());
+                com.cinematv.shop.Subscriptions.tick(e.getServer());
             }
         });
 

@@ -1,0 +1,14 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "cinematv:item/drink/flute"
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "cinematv:filled": 1
+   },
+   "model": "cinematv:item/champagne_flute_filled"
+  }
+ ]
+}

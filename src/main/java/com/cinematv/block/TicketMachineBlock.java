@@ -40,6 +40,10 @@ public class TicketMachineBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 16, 14);
 
+    protected VoxelShape shape() {
+        return SHAPE;
+    }
+
     public TicketMachineBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
@@ -58,12 +62,17 @@ public class TicketMachineBlock extends BaseEntityBlock {
     @Override
     @SuppressWarnings("deprecation")
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return SHAPE;
+        return shape();
     }
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.LivingEntity by, ItemStack stack) {
+        if (!level.isClientSide && by instanceof Player p && level.getBlockEntity(pos) instanceof ShopBlockEntity be) be.setOwner(p);
     }
 
     @Override
@@ -77,39 +86,13 @@ public class TicketMachineBlock extends BaseEntityBlock {
         ItemStack held = player.getItemInHand(hand);
         if (held.getItem() instanceof com.cinematv.item.ConfigToolItem) {
             if (level.isClientSide) {
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.cinematv.client.ClientHooks.openTicketMachine(pos));
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.cinematv.client.ClientHooks.openShopSettings(pos));
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (level.isClientSide) return InteractionResult.SUCCESS;
-        if (!(level.getBlockEntity(pos) instanceof TicketMachineBlockEntity m)) return InteractionResult.PASS;
-        int price = m.price;
-        int have = player.getInventory().countItem(Items.GOLD_NUGGET);
-        if (!player.getAbilities().instabuild && have < price) {
-            player.displayClientMessage(Component.literal("§eTicket " + (m.event.isEmpty() ? "" : "« " + m.event + " » ")
-                    + ": " + price + " pépite(s) d'or, valable " + m.days + " jour(s). Il te manque " + (price - have) + " pépite(s)."), true);
-            level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 1f, 0.6f);
-            return InteractionResult.CONSUME;
+        if (level.isClientSide) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.cinematv.client.ClientHooks.openShop(pos));
         }
-        if (!player.getAbilities().instabuild) {
-            int left = price;
-            var inv = player.getInventory();
-            for (int i = 0; i < inv.getContainerSize() && left > 0; i++) {
-                ItemStack s = inv.getItem(i);
-                if (s.is(Items.GOLD_NUGGET)) {
-                    int take = Math.min(left, s.getCount());
-                    s.shrink(take);
-                    left -= take;
-                }
-            }
-        }
-        LocalDate today = LocalDate.now();
-        ItemStack ticket = TicketItem.make(CinemaTV.ENTRY_TICKET.get(), player.getName().getString(), m.event, today,
-                today.plusDays(Math.max(1, m.days) - 1));
-        if (!player.addItem(ticket)) player.drop(ticket, false);
-        level.playSound(null, pos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1f, 1.2f);
-        player.displayClientMessage(Component.literal("§aTicket imprimé : valable jusqu'au "
-                + today.plusDays(Math.max(1, m.days) - 1).format(TicketItem.FR)), true);
-        return InteractionResult.CONSUME;
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

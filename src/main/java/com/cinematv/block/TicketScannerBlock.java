@@ -27,7 +27,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.time.LocalDate;
 
 /**
- * Scanner d'entrée : clic droit avec un ticket valide = bip vert et signal redstone pendant 3 s
+ * Validateur : clic droit avec un ticket ou une carte d'abonnement valide = bip vert et signal redstone (fort, de tous côtés) pendant 3 s
  * (pour ouvrir une porte, un portillon…). Ticket expiré ou absent = bip rouge.
  */
 public class TicketScannerBlock extends HorizontalDirectionalBlock {
@@ -65,8 +65,17 @@ public class TicketScannerBlock extends HorizontalDirectionalBlock {
             level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 1f, 0.5f);
             return InteractionResult.CONSUME;
         }
-        LocalDate today = LocalDate.now();
-        if (TicketItem.valid(held, today)) {
+        long now = level.getDayTime();
+        boolean ok = TicketItem.valid(held, now);
+        String why = ok ? "" : TicketItem.refusal(held, now);
+        if (held.getItem() instanceof com.cinematv.item.SubscriptionCardItem && level.getServer() != null) {
+            // Abonnement : c'est l'abonnement payé qui compte, pas la date imprimée
+            var sub = com.cinematv.shop.Subscriptions.get(level.getServer()).find(com.cinematv.item.SubscriptionCardItem.subId(held));
+            ok = sub != null && now < sub.paidUntil;
+            why = sub == null ? "Abonnement inconnu" : "Abonnement impayé ou résilié";
+            if (ok && player instanceof net.minecraft.server.level.ServerPlayer sp) com.cinematv.shop.Subscriptions.refreshCards(sp, sub);
+        }
+        if (ok) {
             String h = TicketItem.holder(held);
             player.displayClientMessage(Component.literal("§a✔ Ticket valide" + (h.isEmpty() ? "" : " — bienvenue " + h) + " !"), true);
             level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 1f, 1.6f);
@@ -74,9 +83,7 @@ public class TicketScannerBlock extends HorizontalDirectionalBlock {
             updateNeighbours(level, pos, state);
             level.scheduleTick(pos, this, 60);
         } else {
-            var until = TicketItem.until(held);
-            player.displayClientMessage(Component.literal(until == null ? "§c✖ Ticket vierge"
-                    : today.isAfter(until) ? "§c✖ Ticket expiré (" + until.format(TicketItem.FR) + ")" : "§c✖ Ticket pas encore valable"), true);
+            player.displayClientMessage(Component.literal("§c✖ " + why), true);
             level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 1f, 0.5f);
         }
         return InteractionResult.CONSUME;
@@ -91,9 +98,10 @@ public class TicketScannerBlock extends HorizontalDirectionalBlock {
         }
     }
 
+    /** Le signal traverse aussi les blocs voisins (porte, piston ou lampe collés au bloc support). */
     private void updateNeighbours(Level level, BlockPos pos, BlockState state) {
         level.updateNeighborsAt(pos, this);
-        level.updateNeighborsAt(pos.below(), this);
+        for (Direction d : Direction.values()) level.updateNeighborsAt(pos.relative(d), this);
     }
 
     @Override
@@ -111,6 +119,6 @@ public class TicketScannerBlock extends HorizontalDirectionalBlock {
     @Override
     @SuppressWarnings("deprecation")
     public int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction dir) {
-        return state.getValue(POWERED) && dir == Direction.UP ? 15 : 0;
+        return state.getValue(POWERED) ? 15 : 0;
     }
 }

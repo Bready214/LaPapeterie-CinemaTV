@@ -41,17 +41,16 @@ public record TicketMachinePacket(BlockPos pos, int op, String event, int price,
         boolean tool = player.getMainHandItem().getItem() instanceof com.cinematv.item.ConfigToolItem
                 || player.getOffhandItem().getItem() instanceof com.cinematv.item.ConfigToolItem;
         if (!tool || !(level.getBlockEntity(p.pos) instanceof TicketMachineBlockEntity m)) return;
-        if (p.op == 0) {
-            m.configure(p.event, p.price, p.days);
+        if (p.op != 1) return;
+        int days;
+        try {
+            days = Math.max(1, Math.min(3650, Integer.parseInt(p.until.trim())));
+        } catch (NumberFormatException e) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal("§cDurée invalide"), true);
             return;
         }
-        try {
-            LocalDate from = LocalDate.parse(p.from), until = LocalDate.parse(p.until);
-            if (until.isBefore(from)) until = from;
-            var s = TicketItem.make(CinemaTV.ENTRY_TICKET.get(), p.holder, p.event.isEmpty() ? m.event : p.event, from, until);
-            if (!player.addItem(s)) player.drop(s, false);
-        } catch (Exception e) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal("§cDate invalide (format AAAA-MM-JJ)"), true);
-        }
+        long now = level.getDayTime();
+        var s = TicketItem.make(CinemaTV.ENTRY_TICKET.get(), p.holder, m.company(), p.event.isEmpty() ? m.event : p.event, 0, now, now + days * 24000L);
+        if (!player.addItem(s)) player.drop(s, false);
     }
 }

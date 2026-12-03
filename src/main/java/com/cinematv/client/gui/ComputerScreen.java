@@ -49,6 +49,10 @@ public class ComputerScreen extends Screen {
             new App("ÉCRANS", "▣", 0xFF66BB6A, "SmartScreens et Screens", be -> be instanceof ScreenBlockEntity || be instanceof com.cinematv.block.VideoScreenBlockEntity),
             new App("EFFETS", "✦", 0xFFAB47BC, "Fumée, confettis, flammes, pyro, CO2", kinds(EFFECTS)),
             new App("CAMÉRAS", "◉", 0xFFE53935, "Caméras de surveillance et moniteurs", kinds(CAMERAS)),
+            new App("BILLETTERIE", "▤", 0xFFFFA000, "Distributeurs : entreprise, formules, prix et validité",
+                    be -> be instanceof com.cinematv.block.TicketMachineBlockEntity),
+            new App("BAR", "♣", 0xFFEC407A, "Caisses du bar : prix des verres et bouteilles",
+                    be -> be instanceof com.cinematv.block.BarRegisterBlockEntity),
             new App("PLAN", "⌖", 0xFF78909C, "Vue d'ensemble de tout le lieu", be -> true),
     };
 
@@ -71,7 +75,7 @@ public class ComputerScreen extends Screen {
                     BlockPos p = be.getBlockPos();
                     if (p.equals(pos) || Math.abs(p.getX() - pos.getX()) > RANGE || Math.abs(p.getZ() - pos.getZ()) > RANGE
                             || Math.abs(p.getY() - pos.getY()) > 12) continue;
-                    if (!(be instanceof ScreenBlockEntity) && !be.getBlockState().hasProperty(StageLightBlock.POWERED)) continue;
+                    if (!(be instanceof ScreenBlockEntity) && !(be instanceof com.cinematv.block.ShopBlockEntity) && !be.getBlockState().hasProperty(StageLightBlock.POWERED)) continue;
                     for (int i = 0; i < APPS.length; i++) if (APPS[i].filter.test(be)) counts[i]++;
                 }
             }
@@ -81,14 +85,16 @@ public class ComputerScreen extends Screen {
     @Override
     protected void init() {
         count();
-        int tile = 74, gap = 18, cols = 3;
+        int tile = 74, gap = 18, cols = 4;
         int gridW = cols * tile + (cols - 1) * gap, gridH = 2 * (tile + 14) + gap;
         int x0 = width / 2 - gridW / 2, y0 = Math.max(40, (height - 28) / 2 - gridH / 2);
         for (int i = 0; i < APPS.length; i++) {
             App a = APPS[i];
             int idx = i;
             addRenderableWidget(new AppIcon(x0 + (i % cols) * (tile + gap), y0 + (i / cols) * (tile + 14 + gap), tile, a,
-                    () -> minecraft.setScreen(new ConsoleScreen(this, pos, RANGE, a.name, a.filter)), idx));
+                    () -> minecraft.setScreen(a.name.equals("BILLETTERIE") || a.name.equals("BAR")
+                            ? new ShopPickerScreen(this, pos, RANGE, a.name, a.filter)
+                            : new ConsoleScreen(this, pos, RANGE, a.name, a.filter)), idx));
         }
     }
 
