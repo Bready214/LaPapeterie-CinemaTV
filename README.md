@@ -113,6 +113,11 @@ CinemaTV propose une configuration **client** dans `config/cinematv-client.toml`
 
 MCEF et Simple Voice Chat possèdent leurs propres réglages indépendants.
 
+### 🖼️ Qualité des textures
+
+Les textures sont en **64x64 par défaut**. Les textures d'origine (16x16 / 32x32) sont conservées dans `src/main/resources/lapapeterie_quality/low/` pour une future option de qualité (low / medium / high).
+Pour repasser une texture ajoutée en 64x64 : `java tools/Upscale64.java .` (agrandissement Scale2x, l'original est sauvegardé automatiquement).
+
 ## 🛠️ Compiler depuis les sources
 
 Prérequis : **JDK 17**.
