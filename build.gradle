@@ -125,7 +125,7 @@ repositories {
         content { includeGroup 'de.maxhenkel.voicechat' }
     }
     // Jars locaux (instance de test uniquement)
-    flatDir { dir '../../Mods tiers' }
+    flatDir { dirs '../../Mods tiers', '../Modpacks/Client/mods' }
 }
 
 dependencies {

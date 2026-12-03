@@ -190,6 +190,22 @@ public class CinemaTV {
     public static final RegistryObject<Item> POLISHED_CONCRETE_SLAB_ITEM = ITEMS.register("polished_concrete_slab",
             () -> new BlockItem(POLISHED_CONCRETE_SLAB.get(), new Item.Properties()));
 
+    // ---------- Bar : bouteilles, verres, ivresse ----------
+    public static final DeferredRegister<net.minecraft.world.effect.MobEffect> EFFECTS =
+            DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, MODID);
+    public static final RegistryObject<net.minecraft.world.effect.MobEffect> DRUNK = EFFECTS.register("drunk", com.cinematv.drink.Drunk.Effect::new);
+    public static final Map<com.cinematv.drink.Drink, RegistryObject<Item>> BOTTLES = new java.util.LinkedHashMap<>();
+    static {
+        for (com.cinematv.drink.Drink d : com.cinematv.drink.Drink.values())
+            BOTTLES.put(d, ITEMS.register("bottle_" + d.id, () -> new com.cinematv.drink.BottleItem(d, new Item.Properties())));
+    }
+    public static final RegistryObject<Block> GLASS = BLOCKS.register("drink_glass", () -> new com.cinematv.drink.GlassBlock(
+            BlockBehaviour.Properties.of().strength(0.2f).sound(SoundType.GLASS).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final RegistryObject<Item> GLASS_ITEM = ITEMS.register("drink_glass",
+            () -> new com.cinematv.drink.GlassItem(GLASS.get(), new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<BlockEntityType<com.cinematv.drink.GlassBlockEntity>> GLASS_BE = BLOCK_ENTITIES.register("drink_glass",
+            () -> BlockEntityType.Builder.of(com.cinematv.drink.GlassBlockEntity::new, GLASS.get()).build(null));
+
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
@@ -214,6 +230,8 @@ public class CinemaTV {
                 out.accept(STAGE_LIGHT_ITEM.get());
                 CLUB_ITEMS.values().forEach(i -> out.accept(i.get()));
                 DECOR_ITEMS.values().forEach(i -> out.accept(i.get()));
+                out.accept(GLASS_ITEM.get());
+                BOTTLES.values().forEach(i -> out.accept(i.get()));
             })
             .build());
 
@@ -223,6 +241,7 @@ public class CinemaTV {
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
         TABS.register(modBus);
+        EFFECTS.register(modBus);
         ENTITIES.register(modBus);
         modBus.addListener(this::commonSetup);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(

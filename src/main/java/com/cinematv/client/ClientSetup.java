@@ -16,8 +16,17 @@ public final class ClientSetup {
             e.registerBlockEntityRenderer(CinemaTV.VIDEO_SCREEN_BE.get(), VideoScreenRenderer::new);
             e.registerBlockEntityRenderer(CinemaTV.STAGE_LIGHT_BE.get(), StageLightRenderer::new);
             e.registerBlockEntityRenderer(CinemaTV.CLUB_BE.get(), ClubDeviceRenderer::new);
+            e.registerBlockEntityRenderer(CinemaTV.GLASS_BE.get(), com.cinematv.client.drink.GlassRenderer::new);
             e.registerEntityRenderer(CinemaTV.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         });
+
+        // Verre : modèle « rempli » et couleur de la boisson
+        modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() ->
+                net.minecraft.client.renderer.item.ItemProperties.register(CinemaTV.GLASS_ITEM.get(),
+                        new net.minecraft.resources.ResourceLocation(CinemaTV.MODID, "filled"),
+                        (s, l, en, i) -> com.cinematv.drink.GlassItem.contents(s).empty() ? 0f : 1f)));
+        modBus.addListener((net.minecraftforge.client.event.RegisterColorHandlersEvent.Item e) ->
+                e.register((s, layer) -> layer == 0 && !com.cinematv.drink.GlassItem.contents(s).empty() ? 0xFF000000 | com.cinematv.drink.GlassItem.contents(s).color() : -1, CinemaTV.GLASS_ITEM.get()));
 
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
             if (e.phase == TickEvent.Phase.END) {

@@ -22,6 +22,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public final class AudioEngine {
     public static final int RATE = 48000;
+    /**
+     * Copie du son entendu (48 kHz mono 16 bits), pour les autres mods (ex. vidéos de MinePhone).
+     * Affecté par réflexion ; null = aucune copie.
+     */
+    public static volatile java.util.function.Consumer<short[]> TAP;
     private static final int BLOCK = 480; // 10 ms
     private static final AudioEngine INSTANCE = new AudioEngine();
 
@@ -232,6 +237,18 @@ public final class AudioEngine {
                     bytes[i * 2 + 1] = (byte) (s >> 8);
                 }
                 line.write(bytes, 0, bytes.length);
+                var tap = TAP;
+                if (tap != null) {
+                    short[] mono = new short[BLOCK];
+                    for (int f = 0; f < BLOCK; f++) {
+                        float v = (master[f * 2] + master[f * 2 + 1]) * 0.5f;
+                        v = v > 1 || v < -1 ? (float) Math.tanh(v) : v;
+                        mono[f] = (short) (v * 32767);
+                    }
+                    try {
+                        tap.accept(mono);
+                    } catch (Throwable ignored) {}
+                }
             } catch (InterruptedException ignored) {
             } catch (Throwable t) {
                 CinemaTV.LOGGER.warn("Mixeur audio : {}", t.toString());

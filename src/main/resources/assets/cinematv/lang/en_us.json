@@ -59,5 +59,20 @@
  "block.cinematv.neon_logo": "Neon Logo",
  "item.cinematv.microphone": "Microphone",
  "block.cinematv.mic_stand": "Microphone Stand",
- "item.cinematv.headset": "Headset Microphone"
+ "item.cinematv.headset": "Headset Microphone",
+ "item.cinematv.bottle_vodka": "Bottle of Vodka",
+ "item.cinematv.bottle_whisky": "Bottle of Whisky",
+ "item.cinematv.bottle_rhum": "Bottle of Rum",
+ "item.cinematv.bottle_pastis": "Bottle of Pastis",
+ "item.cinematv.bottle_biere": "Bottle of Beer",
+ "item.cinematv.bottle_champagne": "Bottle of Champagne",
+ "item.cinematv.bottle_jus_orange": "Bottle of Orange juice",
+ "item.cinematv.bottle_jus_pomme": "Bottle of Apple juice",
+ "item.cinematv.bottle_cola": "Bottle of Cola",
+ "item.cinematv.bottle_soda_orange": "Bottle of Orange soda",
+ "item.cinematv.bottle_limonade": "Bottle of Lemonade",
+ "item.cinematv.bottle_grenadine": "Bottle of Grenadine syrup",
+ "block.cinematv.drink_glass": "Glass",
+ "item.cinematv.drink_glass": "Glass",
+ "effect.cinematv.drunk": "Drunk"
 }
