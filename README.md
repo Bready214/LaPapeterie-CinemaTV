@@ -34,6 +34,7 @@
 ### 🎧 Son, platine DJ et microphone
 - Platine DJ, enceintes, line arrays, retours de scène et outils de réglage audio.
 - Microphone à main et micro oreillette, intégrables à la table DJ.
+- **Boucles (loop)** sur chaque platine de la table DJ (1.17.0) : LOOP IN pour poser le départ, boucle de 1/4 à 32 temps (÷2 / ×2 ou molette), activation/coupure en direct, BPM réglable (TAP, molette). L’état est synchronisé par le serveur et le son bouclé est entendu par tous les joueurs.
 - Réglages du micro : égaliseur, écho, réverbération et autotune.
 - L’intégration de la voix au chat vocal nécessite **Simple Voice Chat**.
 

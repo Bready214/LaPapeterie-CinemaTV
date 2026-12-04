@@ -374,6 +374,7 @@ public final class BrowserManager {
             } else if (tick % 10 == 0) {
                 e.browser.executeJavaScript(String.format(Locale.ROOT, PAGE_JS, h.fxSpeed() / 100.0), e.browser.getURL(), 0);
                 e.browser.executeJavaScript(String.format(Locale.ROOT, CLEAN_JS, h.cleanVideo()), e.browser.getURL(), 0);
+                if (h instanceof ClubDeviceBlockEntity.DeckHost d) DeckLoop.apply(e.browser, d.booth(), d.index);
                 if (tick % 40 == 0) followUrl(e, h);
             }
         }

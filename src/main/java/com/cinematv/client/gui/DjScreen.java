@@ -78,6 +78,9 @@ public class DjScreen extends Screen {
     private final boolean[] deckDirty = new boolean[ClubDeviceBlockEntity.DECKS];
     private boolean mixerDirty, smokeDirty, uvDirty, smokeRangeDirty;
     private int ticks;
+    /** Frappes du bouton TAP (tempo), par platine. */
+    private final long[][] taps = new long[ClubDeviceBlockEntity.DECKS][8];
+    private final int[] tapCount = new int[ClubDeviceBlockEntity.DECKS];
     private BlockPos target; // SmartScreen le plus proche
 
     public DjScreen(BlockPos pos) {
@@ -135,6 +138,7 @@ public class DjScreen extends Screen {
         b.deckUrl[d] = url; // aperçu immédiat
         b.deckClean[d] = false;
         cueSet[d] = new boolean[4];
+        if (b.deckLoop[d]) { b.deckLoop[d] = false; sendLoop(b, d, com.cinematv.client.DeckLoop.CMD_NONE); }
         sendDeck(d);
         BrowserManager.Entry e = BrowserManager.get().getDeck(pos, d);
         if (e != null && !url.equals(e.loadedUrl)) {
@@ -156,6 +160,56 @@ public class DjScreen extends Screen {
         urlBox[d].setFocused(false);
         setFocused(null);
         open(d, url);
+    }
+
+    // ------------------------------------------------------------------ boucles
+
+    private void sendLoop(ClubDeviceBlockEntity b, int d, int cmd) {
+        action(DjActionPacket.LOOP, d | (b.deckLoop[d] ? 4 : 0) | b.deckLoopBeats[d] << 3);
+        com.cinematv.client.DeckLoop.apply(browser(d), b, d, cmd); // effet immédiat chez le DJ
+    }
+
+    private void loopToggle(int d) {
+        ClubDeviceBlockEntity b = dj();
+        if (b == null) return;
+        b.deckLoop[d] = !b.deckLoop[d];
+        sendLoop(b, d, com.cinematv.client.DeckLoop.CMD_NONE);
+    }
+
+    private void loopLength(int d, int delta) {
+        ClubDeviceBlockEntity b = dj();
+        if (b == null) return;
+        b.deckLoopBeats[d] = Mth.clamp(b.deckLoopBeats[d] + delta, 0, ClubDeviceBlockEntity.LOOP_BEATS.length - 1);
+        sendLoop(b, d, com.cinematv.client.DeckLoop.CMD_NONE);
+    }
+
+    private void loopIn(int d) {
+        ClubDeviceBlockEntity b = dj();
+        if (b != null) sendLoop(b, d, com.cinematv.client.DeckLoop.CMD_IN);
+    }
+
+    private void setBpm(int d, int bpm10) {
+        ClubDeviceBlockEntity b = dj();
+        if (b == null) return;
+        b.deckBpm[d] = Mth.clamp(bpm10, 400, 2500);
+        action(DjActionPacket.BPM, d | b.deckBpm[d] << 2);
+        com.cinematv.client.DeckLoop.apply(browser(d), b, d);
+    }
+
+    /** TAP : le tempo entendu (pitch compris) est ramené au tempo d'origine du morceau. */
+    private void tap(int d) {
+        ClubDeviceBlockEntity b = dj();
+        if (b == null) return;
+        long now = System.currentTimeMillis();
+        long[] t = taps[d];
+        if (tapCount[d] > 0 && now - t[(tapCount[d] - 1) % t.length] > 2000) tapCount[d] = 0;
+        t[tapCount[d] % t.length] = now;
+        tapCount[d]++;
+        int n = Math.min(tapCount[d], t.length);
+        if (n < 2) return;
+        long first = t[(tapCount[d] - n) % t.length];
+        double heard = 60000.0 * (n - 1) / (now - first);
+        setBpm(d, (int) Math.round(heard * 1000.0 / b.deckSpeed[d]));
     }
 
     private void js(int d, String code) {
@@ -321,7 +375,7 @@ public class DjScreen extends Screen {
         searchBox(d, innerX, yy + 1, innerW);
         yy += 18;
         // Fenêtre 16:9 (à la place du jog wheel)
-        int controls = 18 + 4 + 18 + 4 + 18 + 4; // transport + pads + mode
+        int controls = 18 + 4 + 16 + 4 + 18 + 4 + 18 + 4; // transport + boucle + pads + mode
         int maxH = y + h - yy - controls;
         int pw = innerW, ph = pw * 9 / 16;
         if (ph > maxH) {
@@ -359,6 +413,40 @@ public class DjScreen extends Screen {
                     .setTooltip(Tooltip.create(Component.literal("Afficher seulement la vidéo (sans le site autour)")));
         }
         yy += 22;
+        // Boucle : IN, ÷2, LOOP (marche/arrêt), ×2, BPM (TAP)
+        int lw = (innerW - 5 * 2) / 6;
+        int lx = innerX;
+        addRenderableWidget(new DjWidgets.Pad(lx, yy, lw, 16, () -> "IN", () -> 0xFF8BC34A, () -> false,
+                () -> loopIn(d), null))
+                .setTooltip(Tooltip.create(Component.literal("LOOP IN : pose le départ de la boucle ici.\n"
+                        + "Sans IN, la boucle part de l'endroit où tu l'actives.")));
+        addRenderableWidget(new DjWidgets.Pad(lx += lw + 2, yy, lw, 16, () -> "÷2", () -> 0xFF8BC34A, () -> false,
+                () -> loopLength(d, -1), null));
+        addRenderableWidget(new DjWidgets.Pad(lx += lw + 2, yy, lw * 2 + 2, 16,
+                () -> (b.deckLoop[d] ? "⟳ LOOP " : "LOOP ") + ClubDeviceBlockEntity.LOOP_NAMES[b.deckLoopBeats[d]],
+                () -> 0xFF8BC34A, () -> b.deckLoop[d], () -> loopToggle(d),
+                () -> { if (b.deckLoop[d]) sendLoop(b, d, com.cinematv.client.DeckLoop.CMD_RESTART); }) {
+            @Override
+            public boolean mouseScrolled(double mx, double my, double delta) {
+                loopLength(d, delta > 0 ? 1 : -1);
+                return true;
+            }
+        }).setTooltip(Tooltip.create(Component.literal("Boucle de N temps : clic = activer / couper en direct,\n"
+                + "clic droit = revenir au départ, molette = longueur (1/4 à 32 temps).")));
+        lx += lw * 2 + 4;
+        addRenderableWidget(new DjWidgets.Pad(lx, yy, lw, 16, () -> "×2", () -> 0xFF8BC34A, () -> false,
+                () -> loopLength(d, 1), null));
+        addRenderableWidget(new DjWidgets.Pad(lx += lw + 2, yy, innerX + innerW - lx, 16,
+                () -> String.format(Locale.ROOT, "%.1f", b.deckBpm[d] * b.deckSpeed[d] / 1000.0),
+                () -> 0xFFFFB300, () -> false, () -> tap(d), () -> setBpm(d, 1200)) {
+            @Override
+            public boolean mouseScrolled(double mx, double my, double delta) {
+                setBpm(d, b.deckBpm[d] + (int) Math.signum(delta) * (hasShiftDown() ? 1 : 10));
+                return true;
+            }
+        }).setTooltip(Tooltip.create(Component.literal("BPM du morceau (pitch compris) : tape en rythme (TAP),\n"
+                + "molette = ±1 (Maj : ±0,1), clic droit = 120.")));
+        yy += 20;
         // Pads : hot cues ou sons d'ambiance
         int pbw = (innerW - 3 * 2) / 4;
         for (int i = 0; i < 4; i++) {

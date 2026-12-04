@@ -98,6 +98,36 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
     public final int[] deckSpeed = {100, 100, 100};
     public int crossfader = 50;
     public java.util.UUID djController;
+
+    // ---- Boucles (loop) : longueur en temps, choisie dans LOOP_BEATS, au tempo d'origine du morceau (BPM x10)
+    /** Longueurs de boucle proposées, en temps (beats) : 1/4, 1/2, 1, 2, 4, 8, 16, 32. */
+    public static final float[] LOOP_BEATS = {0.25f, 0.5f, 1, 2, 4, 8, 16, 32};
+    public static final String[] LOOP_NAMES = {"1/4", "1/2", "1", "2", "4", "8", "16", "32"};
+    public final boolean[] deckLoop = {false, false, false};
+    public final int[] deckLoopBeats = {4, 4, 4};
+    public final int[] deckBpm = {1200, 1200, 1200};
+
+    /** Durée de la boucle en secondes de média (le pitch accélère le média lui-même, donc pas de correction). */
+    public double loopSeconds(int d) {
+        return LOOP_BEATS[Mth.clamp(deckLoopBeats[d], 0, LOOP_BEATS.length - 1)] * 600.0 / Mth.clamp(deckBpm[d], 400, 2500);
+    }
+
+    /** Côté serveur : boucle d'une platine (marche/arrêt + longueur). */
+    public void setLoop(int deck, boolean on, int beatsIdx) {
+        if (deck < 0 || deck >= DECKS) return;
+        deckLoop[deck] = on;
+        deckLoopBeats[deck] = Mth.clamp(beatsIdx, 0, LOOP_BEATS.length - 1);
+        setChanged();
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    /** Côté serveur : tempo d'origine du morceau de la platine (BPM x10). */
+    public void setBpm(int deck, int bpm10) {
+        if (deck < 0 || deck >= DECKS) return;
+        deckBpm[deck] = Mth.clamp(bpm10, 400, 2500);
+        setChanged();
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
     public final DeckHost[] decks = {new DeckHost(0), new DeckHost(1), new DeckHost(2)};
 
     /** Une platine vue comme une source de navigateur. */
@@ -360,6 +390,9 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
                 tag.putBoolean("DeckClean" + i, deckClean[i]);
                 tag.putInt("DeckSpd" + i, deckSpeed[i]);
                 tag.put("DeckFx" + i, deckFx[i].save());
+                tag.putBoolean("DeckLoop" + i, deckLoop[i]);
+                tag.putInt("DeckLoopB" + i, deckLoopBeats[i]);
+                tag.putInt("DeckBpm" + i, deckBpm[i]);
             }
             tag.putInt("Cross", crossfader);
             tag.putInt("Smoke", smokeLevel);
@@ -425,6 +458,9 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
                 deckClean[i] = tag.getBoolean("DeckClean" + i);
                 deckSpeed[i] = tag.contains("DeckSpd" + i) ? Mth.clamp(tag.getInt("DeckSpd" + i), 84, 116) : 100;
                 if (tag.contains("DeckFx" + i)) deckFx[i].load(tag.getCompound("DeckFx" + i));
+                deckLoop[i] = tag.getBoolean("DeckLoop" + i);
+                deckLoopBeats[i] = tag.contains("DeckLoopB" + i) ? Mth.clamp(tag.getInt("DeckLoopB" + i), 0, LOOP_BEATS.length - 1) : 4;
+                deckBpm[i] = tag.contains("DeckBpm" + i) ? Mth.clamp(tag.getInt("DeckBpm" + i), 400, 2500) : 1200;
             }
             crossfader = Mth.clamp(tag.getInt("Cross"), 0, 100);
             smokeLevel = Mth.clamp(tag.getInt("Smoke"), 0, 100);
