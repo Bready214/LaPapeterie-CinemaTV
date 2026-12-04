@@ -107,9 +107,10 @@ public class ComputerScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
         // Fond d'écran
         g.fillGradient(0, 0, width, height, 0xFF0D1B2A, 0xFF1B263B);
-        for (int i = 0; i < 6; i++) {   // halos décoratifs
-            int c = (0x10 + i * 3) << 24 | 0x4FA3FF;
-            g.fill(width - 160 + i * 12, 30 + i * 12, width - 20 - i * 12, 170 - i * 12, c);
+        for (int i = 0; i < 14; i++) {   // halos décoratifs doux
+            int r = 160 - i * 10;
+            Look.round(g, width - 120 - r / 2, 90 - r / 2, width - 120 + r / 2, 90 + r / 2, r / 2, Look.alpha(0x4FA3FF, 6 + i));
+            Look.round(g, 80 - r / 3, height - 60 - r / 3, 80 + r / 3, height - 60 + r / 3, r / 3, Look.alpha(0xB06CFF, 4 + i / 2));
         }
         g.drawString(font, "CinemaTV Manager", 14, 12, 0xFFFFFFFF);
         g.drawString(font, "Gestion du lieu · " + RANGE + " blocs autour de l'ordinateur", 14, 24, 0xFF8899AA);
@@ -117,9 +118,9 @@ public class ComputerScreen extends Screen {
 
         // Barre des tâches
         int ty = height - 22;
-        g.fill(0, ty, width, height, 0xEE0A0E16);
-        g.fill(0, ty, width, ty + 1, 0xFF2A3346);
-        g.fill(6, ty + 4, 22, ty + 18, 0xFF4FA3FF);
+        Look.roundV(g, 4, ty - 2, width - 4, height - 2, 7, 0xD0202838, 0xE00A0E16);
+        g.fill(10, ty - 2, width - 10, ty - 1, 0x40FFFFFF);
+        Look.roundV(g, 6, ty + 3, 22, ty + 17, 4, 0xFF7CC0FF, 0xFF2F7FE0);
         g.drawString(font, "C", 11, ty + 7, 0xFF0A0E16, false);
         int total = 0;
         for (int i = 0; i < APPS.length - 1; i++) total += counts[i];
@@ -156,9 +157,11 @@ public class ComputerScreen extends Screen {
         protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
             int x = getX(), y = getY(), s = getWidth();
             boolean hover = isHoveredOrFocused();
-            if (hover) g.fill(x - 4, y - 4, x + s + 4, y + s + 18, 0x334FA3FF);
-            g.fill(x + 6, y + 2, x + s - 6, y + s - 10, 0xFF000000 | (app.color & 0xFFFFFF));
-            g.fillGradient(x + 6, y + 2, x + s - 6, y + s - 10, 0x00000000, 0x55000000);
+            if (hover) Look.round(g, x - 4, y - 4, x + s + 4, y + s + 18, 8, 0x304FA3FF);
+            int ac = 0xFF000000 | (app.color & 0xFFFFFF);
+            Look.shadow(g, x + 6, y + 2, x + s - 6, y + s - 10, 9, 4);
+            Look.roundV(g, x + 6, y + 2, x + s - 6, y + s - 10, 9, Look.mix(ac, 0xFFFFFFFF, 0.28f), Look.mix(ac, 0xFF000000, 0.25f));
+            g.fill(x + 12, y + 3, x + s - 12, y + 4, 0x50FFFFFF);
             g.pose().pushPose();
             g.pose().translate(x + s / 2f, y + (s - 8) / 2f - 4, 0);
             g.pose().scale(2.5f, 2.5f, 1);
@@ -166,7 +169,7 @@ public class ComputerScreen extends Screen {
             g.pose().popPose();
             int n = counts[index];
             String badge = String.valueOf(n);
-            g.fill(x + s - 10 - font.width(badge), y, x + s - 2, y + 11, n > 0 ? 0xFFE53935 : 0xFF555555);
+            Look.round(g, x + s - 10 - font.width(badge), y, x + s - 2, y + 11, 5, n > 0 ? 0xFFFF3B30 : 0xFF555555);
             g.drawString(font, badge, x + s - 6 - font.width(badge), y + 2, 0xFFFFFFFF, false);
             g.drawCenteredString(font, app.name, x + s / 2, y + s - 4, 0xFFFFFFFF);
         }

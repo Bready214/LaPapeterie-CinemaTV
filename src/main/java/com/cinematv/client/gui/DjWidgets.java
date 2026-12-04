@@ -82,10 +82,14 @@ public final class DjWidgets {
                 int x2 = cx + (int) Math.round(Math.cos(a) * (r - 1)), y2 = cy + (int) Math.round(Math.sin(a) * (r - 1));
                 g.fill(x2, y2, x2 + 1, y2 + 1, col);
             }
-            disc(g, cx, cy, r - 3, isHoveredOrFocused() ? 0xFF3A4150 : 0xFF2B303B);
-            ring(g, cx, cy, r - 3, 0xFF4A5162);
+            disc(g, cx + 1, cy + 2, r - 3, 0x60000000); // ombre portée
+            disc(g, cx, cy, r - 3, 0xFF0C0E12);
+            Look.sphereDisc(g, cx, cy, r - 4, isHoveredOrFocused() ? 0xFF4A5264 : 0xFF353B48);
+            disc(g, cx, cy, Math.max(1, r - 7), isHoveredOrFocused() ? 0xFF2E3440 : 0xFF262B35); // capuchon caoutchouc
             double a = a0 + span * fv;
-            line(g, cx, cy, cx + (int) Math.round(Math.cos(a) * (r - 4)), cy + (int) Math.round(Math.sin(a) * (r - 4)), 0xFFFFFFFF);
+            int ex = cx + (int) Math.round(Math.cos(a) * (r - 4)), ey = cy + (int) Math.round(Math.sin(a) * (r - 4));
+            line(g, cx + (ex - cx) / 3, cy + (ey - cy) / 3, ex, ey, 0xFFFFFFFF);
+            line(g, cx + (ex - cx) / 3 + 1, cy + (ey - cy) / 3, ex + 1, ey, 0x90FFFFFF);
             var font = Minecraft.getInstance().font;
             g.pose().pushPose();
             g.pose().translate(cx, getY() + s + 1, 0);
@@ -183,27 +187,30 @@ public final class DjWidgets {
             float f = frac();
             if (vertical) {
                 int cx = x + w / 2;
-                g.fill(cx - 1, y + 4, cx + 2, y + h - 4, 0xFF05070B);
                 for (int i = 0; i <= 10; i++) {
                     int ty = y + 4 + (h - 8) * i / 10;
-                    g.fill(x + 1, ty, x + 4, ty + 1, 0xFF3A4150);
-                    g.fill(x + w - 4, ty, x + w - 1, ty + 1, 0xFF3A4150);
+                    int tc = i % 5 == 0 ? 0xFF6A7386 : 0xFF3A4150;
+                    g.fill(x, ty, x + 3, ty + 1, tc);
+                    g.fill(x + w - 3, ty, x + w, ty + 1, tc);
                 }
+                Look.inset(g, cx - 2, y + 2, cx + 2, y + h - 2, 1, 0xFF1A1D24);
                 int cy = y + 4 + (int) ((1 - f) * (h - 8));
-                g.fill(x + 2, cy - 4, x + w - 2, cy + 4, 0xFF1C1F26);
-                g.fill(x + 2, cy - 4, x + w - 2, cy - 3, 0xFF8A93A6);
-                g.fill(x + 3, cy - 1, x + w - 3, cy + 1, isHoveredOrFocused() ? 0xFFFFFFFF : accent);
+                Look.round(g, x + 2, cy - 5 + 2, x + w - 2, cy + 5 + 2, 2, 0x70000000);
+                Look.roundV(g, x + 2, cy - 5, x + w - 2, cy + 5, 2, 0xFF5A6274, 0xFF1C1F26);
+                for (int k = -3; k <= 3; k += 2) g.fill(x + 3, cy + k, x + w - 3, cy + k + 1, 0x50000000);
+                g.fill(x + 3, cy, x + w - 3, cy + 1, isHoveredOrFocused() ? 0xFFFFFFFF : accent);
             } else {
                 int cy = y + h / 2;
-                g.fill(x + 4, cy - 1, x + w - 4, cy + 2, 0xFF05070B);
                 for (int i = 0; i <= 10; i++) {
                     int tx = x + 4 + (w - 8) * i / 10;
-                    g.fill(tx, y + 1, tx + 1, y + 4, 0xFF3A4150);
+                    g.fill(tx, y, tx + 1, y + 3, i % 5 == 0 ? 0xFF6A7386 : 0xFF3A4150);
                 }
+                Look.inset(g, x + 3, cy - 2, x + w - 3, cy + 2, 1, 0xFF1A1D24);
                 int cx = x + 4 + (int) (f * (w - 8));
-                g.fill(cx - 5, y + 2, cx + 5, y + h - 2, 0xFF1C1F26);
-                g.fill(cx - 5, y + 2, cx + 5, y + 3, 0xFF8A93A6);
-                g.fill(cx - 1, y + 3, cx + 1, y + h - 3, isHoveredOrFocused() ? 0xFFFFFFFF : accent);
+                Look.round(g, cx - 6, y + 4, cx + 6, y + h, 2, 0x70000000);
+                Look.roundV(g, cx - 6, y + 2, cx + 6, y + h - 2, 2, 0xFF5A6274, 0xFF1C1F26);
+                for (int k = -4; k <= 4; k += 2) g.fill(cx + k, y + 4, cx + k + 1, y + h - 4, 0x50000000);
+                g.fill(cx, y + 3, cx + 1, y + h - 3, isHoveredOrFocused() ? 0xFFFFFFFF : accent);
             }
             if (isHovered()) {
                 g.renderTooltip(Minecraft.getInstance().font, Component.literal(label + " : " + get.getAsInt()), mx, my);
@@ -263,10 +270,12 @@ public final class DjWidgets {
             int x = getX(), y = getY(), w = getWidth(), h = getHeight();
             int c = color.getAsInt();
             boolean on = lit.getAsBoolean() || System.currentTimeMillis() < flashUntil;
-            g.fill(x, y, x + w, y + h, 0xFF0A0C10);
             int body = on ? c : (0xFF000000 | ((c >> 16 & 0xFF) / 4) << 16 | ((c >> 8 & 0xFF) / 4) << 8 | (c & 0xFF) / 4);
-            g.fill(x + 1, y + 1, x + w - 1, y + h - 1, body);
-            if (isHoveredOrFocused()) g.fill(x + 1, y + 1, x + w - 1, y + 2, 0x88FFFFFF);
+            if (on) Look.glow(g, x, y, x + w, y + h, 3, c, 3);
+            Look.round(g, x, y + 1, x + w, y + h + 1, 3, 0x80000000);
+            Look.round(g, x, y, x + w, y + h, 3, 0xFF07090C);
+            Look.roundV(g, x + 1, y + 1, x + w - 1, y + h - 1, 2, Look.mix(body, 0xFFFFFFFF, on ? 0.35f : 0.12f), Look.mix(body, 0xFF000000, 0.25f));
+            if (isHoveredOrFocused()) Look.round(g, x + 2, y + 1, x + w - 2, y + 3, 1, 0x88FFFFFF);
             var font = Minecraft.getInstance().font;
             String s = text.get();
             float sc = font.width(s) > w - 4 ? Math.max(0.5f, (w - 4) / (float) font.width(s)) : 1f;

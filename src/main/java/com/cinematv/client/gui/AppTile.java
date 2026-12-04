@@ -26,8 +26,10 @@ public class AppTile extends AbstractButton {
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         int x = getX(), y = getY(), w = getWidth(), h = getHeight();
         boolean hover = isHoveredOrFocused();
-        if (hover) g.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xFFFFFFFF);
-        g.fillGradient(x, y, x + w, y + h, color, darken(color));
+        if (hover) Look.glow(g, x, y, x + w, y + h, 6, color, 4);
+        Look.shadow(g, x, y, x + w, y + h, 6, 3);
+        Look.roundV(g, x, y, x + w, y + h, 6, Look.mix(color, 0xFFFFFFFF, hover ? 0.25f : 0.12f), darken(color));
+        g.fill(x + 6, y + 1, x + w - 6, y + 2, 0x40FFFFFF);
         var font = Minecraft.getInstance().font;
         g.drawCenteredString(font, getMessage(), x + w / 2, y + (h - 8) / 2, 0xFFFFFFFF);
     }

@@ -95,10 +95,14 @@ public class MonitorScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
-        g.fill(0, 0, width, height, 0xF00A0E16);
-        g.fill(0, 0, width, 28, 0xFF121826);
+        g.fillGradient(0, 0, width, height, 0xF00C111B, 0xF0060910);
+        for (int y = 0; y < height; y += 3) g.fill(0, y, width, y + 1, 0x08FFFFFF); // lignes de balayage
+        g.fillGradient(0, 0, width, 28, 0xFF1A2232, 0xFF0E131D);
         g.fill(0, 28, width, 29, 0xFF2A3346);
-        g.drawString(font, "● SURVEILLANCE", 14, 10, 0xFFE53935);
+        boolean blink = System.currentTimeMillis() / 500 % 2 == 0;
+        if (blink) Look.glow(g, 10, 9, 16, 15, 3, 0xFFFF3B30, 3);
+        Look.round(g, 10, 9, 16, 15, 3, blink ? 0xFFFF3B30 : 0xFF5A1A18);
+        g.drawString(font, "SURVEILLANCE · REC", 22, 10, 0xFFE8ECF2);
         g.drawCenteredString(font, "Choisis la caméra affichée sur l'écran du moniteur", width / 2, 34, 0xFF6B7891);
         if (cameras(minecraft.level, monitor).isEmpty()) {
             g.drawCenteredString(font, "Aucune caméra à moins de " + RANGE + " blocs.", width / 2, height / 2, 0xFF888888);

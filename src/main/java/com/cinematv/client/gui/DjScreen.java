@@ -600,9 +600,10 @@ public class DjScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
         ClubDeviceBlockEntity b = dj();
         // Châssis du contrôleur
-        g.fill(0, 0, width, height, 0xFF0B0D11);
-        g.fillGradient(0, 18, width, height, 0xFF1A1D24, 0xFF101217);
-        g.fill(0, 0, width, 18, 0xFF07080B);
+        Look.brushed(g, 0, 0, width, height, 0xFF20242C, 0xFF0E1014);
+        g.fillGradient(0, 0, width, 18, 0xFF2C313B, 0xFF0B0D11);
+        g.fill(0, 18, width, 19, 0xFF000000);
+        g.fill(0, 19, width, 20, 0x22FFFFFF);
         g.drawString(font, "CTV-DJ 2000 · " + (zoom >= 0 ? NAMES[zoom] : "4 DECKS PERFORMANCE CONTROLLER"), 8, 5, 0xFFCFD8DC);
         if (b == null) {
             super.render(g, mouseX, mouseY, pt);
@@ -632,6 +633,7 @@ public class DjScreen extends Screen {
                     int ly = vy0 - i * (vh / 12);
                     boolean lit = v * 12 > i;
                     int c = i >= 10 ? 0xFFE53935 : i >= 7 ? 0xFFFFCA28 : 0xFF66BB6A;
+                    if (lit) g.fill(vx - 1, ly - 4, vx + 5, ly + 1, Look.alpha(c, 60));
                     g.fill(vx, ly - 3, vx + 4, ly, lit ? c : 0xFF22262E);
                 }
             }
@@ -643,7 +645,8 @@ public class DjScreen extends Screen {
             int[] r = preview[d];
             if (r[2] == 0) continue;
             int border = d == activeDeck ? 0xFFFFFFFF : COLORS[d];
-            g.fill(r[0] - 2, r[1] - 2, r[0] + r[2] + 2, r[1] + r[3] + 2, border);
+            if (d == activeDeck) Look.glow(g, r[0] - 2, r[1] - 2, r[0] + r[2] + 2, r[1] + r[3] + 2, 3, COLORS[d], 3);
+            Look.round(g, r[0] - 2, r[1] - 2, r[0] + r[2] + 2, r[1] + r[3] + 2, 3, border);
             g.fill(r[0], r[1], r[0] + r[2], r[1] + r[3], 0xFF000000);
             if (e != null) {
                 g.blit(e.texture, r[0], r[1], r[2], r[3], 0f, 0f, e.resW, e.resH, e.resW, e.resH);
@@ -661,8 +664,7 @@ public class DjScreen extends Screen {
     }
 
     private static void panel(GuiGraphics g, int x0, int y0, int x1, int y1) {
-        g.fill(x0, y0, x1, y1, 0xFF2A2F3A);
-        g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, 0xFF15181E);
+        Look.panel(g, x0, y0, x1, y1, 5, 0xFF1C2028);
     }
 
     // ------------------------------------------------------------------ souris / clavier vers les fenêtres
