@@ -115,7 +115,7 @@ MCEF et Simple Voice Chat possèdent leurs propres réglages indépendants.
 
 ### 🖼️ Qualité des textures
 
-> **Réaliste** : matières et appareils redessinés de zéro en 512 px (cuir capitonné, velours, chrome, LED, platine DJ, écrans…) ; personnages et bouteilles repeints zone par zone avec étiquettes réécrites nettes. Dans `lapapeterie_quality/realistic/`.
+> **Réaliste** : toutes les textures sont redessinées de zéro en 512 px : matières et appareils (cuir capitonné, velours, chrome, LED, platine DJ, écrans…), bouteilles avec étiquettes, verres, barmans et danseuses (skins), tickets, outils. Dans `lapapeterie_quality/realistic/`.
 
 Les textures sont en **64x64 par défaut** (qualité Moyenne). Avec [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite), chaque joueur choisit la qualité de ce mod : très basse (16x16), basse (32x32), moyenne (64x64), haute (128x128), très haute (256x256) ou ultra (512x512).
 Les textures d'origine sont gardées dans `src/main/resources/lapapeterie_quality/very_low/` (16x16) et `low/` (32x32) ; une texture faite à la main pour un niveau se range dans `lapapeterie_quality/<niveau>/assets/...`. Les autres niveaux sont générés par La Papeterie - Qualité.
