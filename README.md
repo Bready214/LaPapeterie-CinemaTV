@@ -38,7 +38,7 @@
 - L’intégration de la voix au chat vocal nécessite **Simple Voice Chat**.
 
 ### 💡 Éclairage, effets et construction
-- Équipements de scène : lyres, lasers, stroboscopes, boule disco et sols LED.
+- Équipements de scène : lyres, lasers, stroboscopes, boule disco et sols LED (dalles noires éteintes, seules les cases allumées brillent).
 - Effets : fumée, flammes, confettis, CO₂, UV et éclairage de plafond.
 - Décor de cinéma, salle de spectacle et bar : sièges, canapés VIP, comptoirs, néons, toilettes et éléments de construction.
 - Caméras, moniteurs, ordinateur de gestion et équipements de billetterie.
