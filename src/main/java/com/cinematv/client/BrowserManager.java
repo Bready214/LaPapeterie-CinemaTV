@@ -169,7 +169,9 @@ public final class BrowserManager {
         MCEF.getClient().getHandle().addAudioHandler(new CefAudioHandler() {
             @Override
             public boolean getAudioParameters(CefBrowser browser, CefAudioParameters params) {
-                return true; // on capture tout (rien ne sort directement)
+                // uniquement les navigateurs des écrans CinemaTV : ceux des autres mods (téléphone MinePhone…)
+                // gardent leur son normal
+                return byBrowser.get(browser) != null;
             }
 
             @Override

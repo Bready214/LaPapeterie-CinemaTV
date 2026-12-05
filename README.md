@@ -44,6 +44,9 @@
 - Décor de cinéma, salle de spectacle et bar : sièges, canapés VIP, comptoirs, néons, toilettes et éléments de construction.
 - Caméras, moniteurs, ordinateur de gestion et équipements de billetterie.
 
+### 🔊 Nouveautés 1.18.1
+- Le son des navigateurs des autres mods (téléphone MinePhone : YouTube, YouTube Music) n'est plus capturé ni coupé : seuls les écrans CinemaTV passent par les enceintes.
+
 ### 🧍 Nouveautés 1.18.0 — PNJ personnalisables
 - Avec **La Papeterie - PersoManager** installé, le personnel de la boîte (barmans, danseuses) reçoit un vrai personnage : visage généré, coiffure 3D, silhouette homme ou femme, poitrine en relief.
 - **Outil de réglage → « Personnaliser l'apparence… »** : ouvre l'éditeur de PersoManager sur le PNJ (prénom/nom affichés, sexe, morphologie, visage, peau, tenue complète). Bouton « Nouveau visage aléatoire » pour en tirer un autre.
