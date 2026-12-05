@@ -25,6 +25,15 @@ public class NpcRenderer extends LivingEntityRenderer<ClubNpc, PlayerModel<ClubN
         super.render(e, yaw, pt, ps, buf, light);
     }
 
+    /** Taille et carrure choisies dans l'éditeur PersoManager. */
+    @Override
+    protected void scale(ClubNpc e, PoseStack ps, float pt) {
+        var l = e.look();
+        if (l == null) return;
+        float h = l.contains("height") ? l.getFloat("height") : 1f, w = l.contains("width") ? l.getFloat("width") : 1f;
+        ps.scale(w * h, h, w * h);
+    }
+
     @Override
     protected void setupRotations(ClubNpc e, PoseStack ps, float bob, float yaw, float pt) {
         super.setupRotations(e, ps, bob, yaw, pt);
@@ -38,7 +47,8 @@ public class NpcRenderer extends LivingEntityRenderer<ClubNpc, PlayerModel<ClubN
 
     @Override
     public ResourceLocation getTextureLocation(ClubNpc e) {
-        return NpcSkins.texture(e.role(), e.outfit());
+        ResourceLocation gen = com.cinematv.compat.Perso.skin(e, e.role() == ClubNpc.DANCER);
+        return gen != null ? gen : NpcSkins.texture(e.role(), e.outfit());
     }
 
     private static class Model extends PlayerModel<ClubNpc> {

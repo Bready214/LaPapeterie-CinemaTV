@@ -40,6 +40,10 @@ public class ClubNpc extends PathfinderMob {
     private static final EntityDataAccessor<Integer> OUTFIT = SynchedEntityData.defineId(ClubNpc.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DANCING = SynchedEntityData.defineId(ClubNpc.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> EMOTE = SynchedEntityData.defineId(ClubNpc.class, EntityDataSerializers.STRING);
+    /** Apparence PersoManager (visage, cheveux, teint…), vide si PersoManager est absent. */
+    private static final EntityDataAccessor<CompoundTag> LOOK = SynchedEntityData.defineId(ClubNpc.class, EntityDataSerializers.COMPOUND_TAG);
+    /** Couleur des sous-vêtements des danseuses, par tenue (bikini rouge, lingerie noire, bikini rose, lingerie blanche). */
+    private static final int[] DANCER_UW = {0xC0283A, 0x1C1C22, 0xE57BAA, 0xEDEDED};
 
     public BlockPos home;
     public int radius = 12, danceSeconds = 40, walkSeconds = 15;
@@ -61,6 +65,7 @@ public class ClubNpc extends PathfinderMob {
         entityData.define(OUTFIT, 0);
         entityData.define(DANCING, false);
         entityData.define(EMOTE, DEFAULT_EMOTE);
+        entityData.define(LOOK, new CompoundTag());
     }
 
     @Override
@@ -98,6 +103,54 @@ public class ClubNpc extends PathfinderMob {
         entityData.set(EMOTE, e == null || e.isBlank() ? DEFAULT_EMOTE : e.length() > 64 ? e.substring(0, 64) : e);
     }
 
+    // ------------------------------------------------------------ apparence PersoManager
+
+    private CompoundTag lookCache, lookBase;
+    private int lookKey = -1;
+
+    /** Apparence complète pour le rendu : visage tiré au hasard + tenue du rôle (corps du barman, sous-vêtements des danseuses). */
+    public CompoundTag look() {
+        CompoundTag base = entityData.get(LOOK);
+        if (base.isEmpty()) return null;
+        int key = role() * 16 + outfit();
+        if (base != lookBase || key != lookKey) {
+            CompoundTag t = base.copy();
+            boolean top = base.getString("worn1").length() > 0;
+            if (role() == BARMAN && !top) t.putString("bodyTex", "cinematv:textures/entity/npc/barman_" + outfit() + ".png");
+            else t.putInt("underwearColor", DANCER_UW[Math.floorMod(outfit(), DANCER_UW.length)]);
+            lookCache = t; lookBase = base; lookKey = key;
+        }
+        return lookCache;
+    }
+
+    /** Apparence choisie dans l'éditeur PersoManager ; prénom + nom deviennent le nom affiché. */
+    public void setLook(CompoundTag l) {
+        CompoundTag c = l.copy();
+        c.remove("mailPass"); c.remove("bodyTex"); c.remove("underwearColor");
+        c.putBoolean("created", true);
+        if (c.sizeInBytes() > 4096) return;
+        entityData.set(LOOK, c);
+        String n = (c.getString("firstName") + " " + c.getString("lastName")).trim();
+        if (n.length() > 32) n = n.substring(0, 32);
+        setCustomName(n.isEmpty() ? null : Component.literal(n));
+        setCustomNameVisible(!n.isEmpty());
+    }
+
+    /** Tire un nouveau visage adapté au rôle (danseuse = femme, barman = au hasard). */
+    public void rerollLook() {
+        boolean female = role() == DANCER || random.nextBoolean();
+        entityData.set(LOOK, com.cinematv.compat.Perso.randomLook(female, random.nextLong()));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide && tickCount % 20 == 1 && com.cinematv.compat.Perso.loaded()) {
+            CompoundTag l = entityData.get(LOOK);
+            if (l.isEmpty()) rerollLook();
+        }
+    }
+
     // ------------------------------------------------------------ réglages
 
     public CompoundTag settings() {
@@ -126,6 +179,8 @@ public class ClubNpc extends PathfinderMob {
         usePoles = t.getBoolean("Poles");
         home = blockPosition();
         entityData.set(DANCING, false);
+        if (t.getBoolean("NewLook")) rerollLook();
+        if (t.contains("Look", 10)) setLook(t.getCompound("Look"));
     }
 
     @Override
@@ -134,6 +189,7 @@ public class ClubNpc extends PathfinderMob {
         tag.merge(settings());
         tag.remove("Name");
         if (home != null) tag.putLong("Home", home.asLong());
+        if (!entityData.get(LOOK).isEmpty()) tag.put("Look", entityData.get(LOOK));
     }
 
     @Override
@@ -147,6 +203,7 @@ public class ClubNpc extends PathfinderMob {
         if (tag.contains("Walk")) walkSeconds = tag.getInt("Walk");
         if (tag.contains("Poles")) usePoles = tag.getBoolean("Poles");
         if (tag.contains("Home")) home = BlockPos.of(tag.getLong("Home"));
+        if (tag.contains("Look")) entityData.set(LOOK, tag.getCompound("Look"));
     }
 
     // ------------------------------------------------------------ interactions

@@ -290,5 +290,7 @@ public class CinemaTV {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(ModNetwork::register);
+        // PNJ habillés et coiffés par PersoManager s'il est présent
+        com.cinematv.compat.Perso.registerProvider(e -> e instanceof com.cinematv.entity.ClubNpc n ? n.look() : null);
     }
 }

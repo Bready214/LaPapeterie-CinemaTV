@@ -16,7 +16,8 @@ public class NpcScreen extends Screen {
     private int role, outfit;
     private boolean poles;
     private EditBox name, emote, radius, dance, walk;
-    private Button roleBtn, outfitBtn, polesBtn;
+    private Button roleBtn, outfitBtn, polesBtn, lookBtn;
+    private boolean newLook;
 
     public NpcScreen(ClubNpc npc) {
         super(Component.literal("Personnel"));
@@ -59,6 +60,20 @@ public class NpcScreen extends Screen {
             poles = !poles;
             refresh();
         }).bounds(x, y, 240, 20).build());
+        y += 26;
+        lookBtn = addRenderableWidget(Button.builder(Component.empty(), b -> {
+            newLook = !newLook;
+            refresh();
+        }).bounds(x, y, 240, 20).build());
+        lookBtn.visible = com.cinematv.compat.Perso.loaded();
+        y += 24;
+        var custom = addRenderableWidget(Button.builder(Component.literal("Personnaliser l'apparence…"), b ->
+                com.cinematv.compat.Perso.openEditor(npc, look -> {
+                    var st = npc.settings();
+                    st.put("Look", look);
+                    ModNetwork.CHANNEL.sendToServer(new NpcPacket(npc.getId(), st));
+                })).bounds(x, y, 240, 20).build());
+        custom.visible = com.cinematv.compat.Perso.loaded();
         y += 30;
         addRenderableWidget(Button.builder(Component.literal("Enregistrer"), b -> save()).bounds(x, y, 115, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Fermer"), b -> onClose()).bounds(x + 125, y, 115, 20).build());
@@ -69,6 +84,7 @@ public class NpcScreen extends Screen {
         roleBtn.setMessage(Component.literal(role == ClubNpc.BARMAN ? "Rôle : Barman" : "Rôle : Danseuse"));
         outfitBtn.setMessage(Component.literal("Tenue : " + NpcSkins.name(role, outfit)));
         polesBtn.setMessage(Component.literal(poles ? "§a✔ Danse aux barres de pole dance" : "§7✖ Danse sur place (sans barre)"));
+        lookBtn.setMessage(Component.literal(newLook ? "§a✔ Nouveau visage à l'enregistrement" : "Nouveau visage aléatoire (PersoManager)"));
         boolean dancer = role == ClubNpc.DANCER;
         emote.visible = dancer;
         dance.visible = dancer;
@@ -94,6 +110,7 @@ public class NpcScreen extends Screen {
         t.putInt("Dance", num(dance, 40));
         t.putInt("Walk", num(walk, 15));
         t.putBoolean("Poles", poles);
+        t.putBoolean("NewLook", newLook);
         ModNetwork.CHANNEL.sendToServer(new NpcPacket(npc.getId(), t));
         onClose();
     }

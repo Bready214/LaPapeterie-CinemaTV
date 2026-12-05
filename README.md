@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.15.1-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.18.0-6C5CE7)
 
 </div>
 
@@ -43,6 +43,13 @@
 - Effets : fumée, flammes, confettis, CO₂, UV et éclairage de plafond.
 - Décor de cinéma, salle de spectacle et bar : sièges, canapés VIP, comptoirs, néons, toilettes et éléments de construction.
 - Caméras, moniteurs, ordinateur de gestion et équipements de billetterie.
+
+### 🧍 Nouveautés 1.18.0 — PNJ personnalisables
+- Avec **La Papeterie - PersoManager** installé, le personnel de la boîte (barmans, danseuses) reçoit un vrai personnage : visage généré, coiffure 3D, silhouette homme ou femme, poitrine en relief.
+- **Outil de réglage → « Personnaliser l'apparence… »** : ouvre l'éditeur de PersoManager sur le PNJ (prénom/nom affichés, sexe, morphologie, visage, peau, tenue complète). Bouton « Nouveau visage aléatoire » pour en tirer un autre.
+- Les danseuses gardent la couleur de leur tenue (bikini/lingerie) ; les barmans gardent leur gilet tant qu'aucun haut n'est choisi.
+- Les PNJ acceptent les vêtements PersoManager (clic droit avec un vêtement).
+- Sans PersoManager, rien ne change.
 
 ### 🍸 Nouveautés 1.15.1
 - **Caisse du bar remplacée** par la **caisse enregistreuse de La Papeterie - Économie** : dans ses réglages, option **« Boîte de nuit »** et bouton **« Prix du bar… »**. Le barman sert aux prix de cette caisse (le bloc « caisse du bar » est retiré).
@@ -84,7 +91,7 @@
 ### Étapes
 
 1. Installez Minecraft 1.20.1 avec Forge 47.x.
-2. Téléchargez [`cinematv-1.9.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
+2. Téléchargez [`lapapeterie_cinematv-1.18.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
 3. Installez CinemaTV côté client et côté serveur en multijoueur.
 4. Installez **MCEF sur chaque client** : il est nécessaire au navigateur intégré.
 5. (Facultatif) Installez Simple Voice Chat côté client et serveur pour utiliser les fonctions vocales du microphone.
