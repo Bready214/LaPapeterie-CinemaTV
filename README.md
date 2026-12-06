@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.18.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.18.1-6C5CE7)
 
 </div>
 
@@ -25,60 +25,63 @@
 
 ## ✨ Fonctionnalités
 
-### 📺 Écrans et médias
-- Écrans de cinéma et télévisions avec **OS intégré et navigateur**.
-- Écran vidéo dédié pouvant afficher un flux vidéo lié à une platine DJ.
-- Médiathèque de monde pour importer et partager des images, vidéos et fichiers audio compatibles.
+### 📺 Écrans, TV et médias
+- **SmartScreen** (écrans de cinéma et télévisions, multi-blocs) avec **OS intégré, applis et navigateur web** Chromium (via MCEF) : télécommande, réglages d'image et de son, sortie audio vers les enceintes.
+- **Screen (vidéo DJ)** : écran vidéo pouvant afficher le flux vidéo lié à une platine DJ.
+- **Médiathèque du monde** : import et partage d'images, de vidéos et de fichiers audio compatibles (stockés dans `cinematv_media` dans le dossier du monde).
+- **Radio** et choix des sons diffusés par les enceintes.
+- Seul le son des écrans CinemaTV passe par les enceintes : le son des navigateurs des autres mods (téléphone MinePhone, YouTube…) n'est ni capturé ni coupé.
+- Le son du club (enceintes, tables DJ, écrans) peut être enregistré dans les vidéos de MinePhone.
 - Réglages de performance côté client pour les navigateurs et leur distance de chargement.
 
 ### 🎧 Son, platine DJ et microphone
-- Platine DJ, enceintes, line arrays, retours de scène et outils de réglage audio.
-- Microphone à main et micro oreillette, intégrables à la table DJ.
-- **Boucles (loop)** sur chaque platine de la table DJ (1.17.0) : LOOP IN pour poser le départ, boucle de 1/4 à 32 temps (÷2 / ×2 ou molette), activation/coupure en direct, BPM réglable (TAP, molette). L’état est synchronisé par le serveur et le son bouclé est entendu par tous les joueurs.
+- **Platine DJ** à deux platines : crossfader, faders, potards (égaliseur, filtres), pads d'effets lumineux, BPM réglable (TAP, molette).
+- **Boucles (loop)** sur chaque platine : LOOP IN, boucle de 1/4 à 32 temps (÷2 / ×2 ou molette), activation/coupure en direct ; état synchronisé par le serveur, son entendu par tous les joueurs.
+- **Enceintes**, **line arrays** et **retours de scène**, avec zones sonores et **outil son** pour le réglage audio.
+- **Micro à main**, **pied de micro** et **micro oreillette** (porté sur la tête), reliables à la table DJ (accroupi + clic droit sur la table).
 - Réglages du micro : égaliseur, écho, réverbération et autotune.
-- L’intégration de la voix au chat vocal nécessite **Simple Voice Chat**.
+- L'intégration de la voix au chat vocal nécessite **Simple Voice Chat**.
 
-### 💡 Éclairage, effets et construction
-- Équipements de scène : lyres, lasers, stroboscopes, boule disco et sols LED (dalles noires éteintes, seules les cases allumées brillent).
-- Effets : fumée, flammes, confettis, CO₂, UV et éclairage de plafond.
-- Décor de cinéma, salle de spectacle et bar : sièges, canapés VIP, comptoirs, néons, toilettes et éléments de construction.
-- Caméras, moniteurs, ordinateur de gestion et équipements de billetterie.
+### 💡 Éclairage et effets de scène
+- **Projecteurs de scène**, **lyres motorisées**, **projecteurs laser** (éditeur de programmes laser), **laser plafond**, **derby**, **stroboscopes**, **boule à facettes** et **canon UV (lumière noire)**.
+- **Dalles LED de piste** : dalles noires éteintes, seules les cases allumées brillent.
+- Effets : **machine à fumée**, **machine à flammes**, **fontaine pyrotechnique**, **jet de CO₂**, **canon à confettis**.
+- **Treillis alu** et **jonctions de treillis** pour accrocher l'éclairage.
+- **Outil de réglage** pour nommer et configurer chaque appareil.
 
-### 🔊 Nouveautés 1.18.1
-- Le son des navigateurs des autres mods (téléphone MinePhone : YouTube, YouTube Music) n'est plus capturé ni coupé : seuls les écrans CinemaTV passent par les enceintes.
+### 🏗️ Décor et construction
+- Cinéma : **fauteuils de cinéma** (on peut s'asseoir).
+- Boîte de nuit : **canapés VIP** (avec accoudoir), **table VIP** en verre fumé noir poli, **tabourets de bar**, **enseignes néon** (BAR, logo, tube néon) au texte personnalisable.
+- Construction : **béton ciré** et sa dalle, **panneaux à lattes** (clair, foncé), **vitre miroir**, **gaine de ventilation**.
+- Sanitaires : **toilettes**, **urinoir**, **lavabo**.
+- **Caméras de surveillance** et **moniteurs** pour afficher leur image.
+- **Ordinateur de gestion** : applis BAR (prix) et BILLETTERIE (réglages), interface soignée.
 
-### 🧍 Nouveautés 1.18.0 — PNJ personnalisables
-- Avec **La Papeterie - PersoManager** installé, le personnel de la boîte (barmans, danseuses) reçoit un vrai personnage : visage généré, coiffure 3D, silhouette homme ou femme, poitrine en relief.
-- **Outil de réglage → « Personnaliser l'apparence… »** : ouvre l'éditeur de PersoManager sur le PNJ (prénom/nom affichés, sexe, morphologie, visage, peau, tenue complète). Bouton « Nouveau visage aléatoire » pour en tirer un autre.
-- Les danseuses gardent la couleur de leur tenue (bikini/lingerie) ; les barmans gardent leur gilet tant qu'aucun haut n'est choisi.
-- Les PNJ acceptent les vêtements PersoManager (clic droit avec un vêtement).
-- Sans PersoManager, rien ne change.
+### 🍸 Bar et boissons
+- **Comptoir de bar** qui se raccorde tout seul en coin intérieur ou extérieur, comme un escalier.
+- Décor de bar : seau à champagne, tireuse à bière, pyramide de champagne, casier à vin, bouteilles de spiritueux, cocktails.
+- **12 bouteilles** fabricables en survie : vodka, whisky, rhum, pastis, bière, champagne, jus d'orange, jus de pomme, cola, soda à l'orange, limonade, sirop de grenadine. Avec **Croptopia**, ses fruits et céréales servent aux recettes ; sinon, des ingrédients vanilla.
+- **Verres** (3 vitres → 4 verres) et **flûte à champagne**, en 3D : verre transparent, boisson (couleur et hauteur) qui suit le contenu réel, en main comme dans l'inventaire.
+- Verres et bouteilles à poser sur **n'importe quel bloc**, un par coin, **4 maximum par bloc** ; sur une table VIP, sur le plateau. Clic droit sur un verre posé = le reprendre ; on boit en main.
+- Bouteille + clic droit sur un verre = une dose (4 max, mélanges possibles). **Toutes les bouteilles se boivent au goulot** (clic droit maintenu).
+- **Étagère à bouteilles** et **étagère à verres** : 5 emplacements en haut, 5 en bas, objets visibles ; objet en main + clic droit = ranger, main vide = reprendre.
+- **Commande au barman** à la **caisse enregistreuse de La Papeterie - Économie** (option « Boîte de nuit », bouton « Prix du bar… ») : verre ou bouteille payé en **espèces ou par carte**, recette versée au gérant. Un alcool fort se commande pur (2 doses) ou allongé (1 dose + 3 de diluant), au même prix.
 
-### 🍸 Nouveautés 1.15.1
-- **Caisse du bar remplacée** par la **caisse enregistreuse de La Papeterie - Économie** : dans ses réglages, option **« Boîte de nuit »** et bouton **« Prix du bar… »**. Le barman sert aux prix de cette caisse (le bloc « caisse du bar » est retiré).
-- **Comptoir en angle** : il se raccorde tout seul en coin intérieur ou extérieur, comme un escalier.
-- **Verres et bouteilles en 3D**, ronds, textures 64 × 64. Le verre est transparent, et sa boisson (couleur et hauteur) suit le contenu réel, en main comme dans l'inventaire.
-- **Clic droit sur un verre posé = le reprendre** ; un verre ne se boit qu'en main. Remplissage dose par dose avec une bouteille, comme avant.
-- **Toutes les bouteilles se boivent au goulot** (clic droit maintenu dans le vide).
-- **Ivresse** : en plus de la caméra, la marche zigzague. Tout se règle dans `config/cinematv-common.toml` : caméra et déplacement activables séparément, intensités, fréquence, durée et progression selon le niveau d'alcool.
+### 🥴 Ivresse et envie pressante
+- **Ivresse selon le degré** de chaque alcool (vodka/whisky/rhum 40°, pastis 45°, champagne 12°, bière 5°) et de la quantité réellement bue ; le taux baisse d'une unité toutes les 2 minutes.
+- Effets : caméra qui tangue et marche en zigzag, réglables dans `config/cinematv-common.toml` (activables séparément, intensités, fréquence, durée, progression).
+- **Envie pressante** : chaque boisson remplit la vessie (jauge à côté des cœurs). Pleine, elle inflige de légers dégâts jusqu'au passage aux **toilettes** (clic droit ; accroupi = simplement s'asseoir) ou à l'**urinoir**.
 
-### 🍸 Bar (1.10.0 → 1.13.0)
-- **12 bouteilles** fabricables en survie : vodka, whisky, rhum, pastis, bière, champagne, jus d'orange, jus de pomme, cola, soda à l'orange, limonade, sirop de grenadine. Avec **Croptopia**, ses fruits et céréales (orange, citron, raisin, orge…) servent aux recettes ; sinon, des ingrédients vanilla.
-- **Verres et bouteilles** (3 vitres → 4 verres) : à poser sur **n'importe quel bloc**, un par coin, **4 maximum par bloc** (verres et bouteilles mélangés) ; sur une table VIP ils se posent sur le plateau.
-- **Étagère à bouteilles** (vide à la pose) et **étagère à verres** : 5 emplacements en haut, 5 en bas, objets visibles. Objet en main + clic droit = ranger dans la case visée ; main vide = reprendre. Bouteille + clic droit sur un verre = une dose (4 max, mélanges possibles). Clic droit main vide = reprendre le verre (on boit en main).
-- **Ivresse selon le degré** : chaque alcool a son degré (vodka/whisky/rhum 40°, pastis 45°, champagne 12°, bière 5°). L'effet dépend de l'alcool réellement bu : un verre de whisky pur (4 doses) est bien plus fort qu'une dose de whisky allongée au cola. Le taux baisse d'une unité toutes les 2 minutes.
-- **Alcool pur ou allongé** : à la caisse, un verre d'alcool fort se commande pur (2 doses) ou avec le diluant de son choix (1 dose + 3 de cola, jus, soda, limonade ou grenadine), au même prix.
-- **Envie pressante** : chaque boisson remplit la vessie (jauge à côté des cœurs, visible après le premier verre). Pleine, elle inflige de légers dégâts jusqu'au passage aux **toilettes** (clic droit, accroupi = simplement s'asseoir) ou à l'**urinoir**. On peut y aller avant qu'elle soit pleine.
-- **Bière à la bouteille** (clic droit maintenu) et **flûte à champagne**.
-- **Commande au barman** : verre ou bouteille payé en **espèces ou par carte**, aux prix de la caisse Économie « boîte de nuit » (réglables aussi dans l'**ordinateur de gestion**, appli BAR) ; recette versée au gérant.
-- **Personnel** : **barman** (clic droit = commander à la caisse la plus proche) et **danseuses** qui se promènent dans la boîte et dansent aux **barres de pole dance** (barre empilable, socle lumineux) avec l'emote Emotecraft « Casualonas (QSMP) » ou toute autre emote du dossier `emotes/`. Tenue, nom, danse, zone et rythme réglables avec l'outil de réglage.
+### 🧍 Personnel (PNJ)
+- **Barman** (clic droit = commander à la caisse la plus proche) et **danseuses** qui se promènent et dansent aux **barres de pole dance** (empilables, socle lumineux) avec une emote Emotecraft du dossier `emotes/`.
+- Tenue, nom, danse, zone et rythme réglables avec l'outil de réglage.
+- Avec **La Papeterie - PersoManager** : vrai personnage (visage généré, coiffure 3D, silhouette homme ou femme), éditeur via **Outil de réglage → « Personnaliser l'apparence… »** (bouton « Nouveau visage aléatoire »), et vêtements PersoManager acceptés (clic droit avec un vêtement). Sans PersoManager, rien ne change.
 
-### 🎟️ Billetterie (1.12.0)
+### 🎟️ Billetterie
 - **Distributeur de tickets** : ticket journée, ticket semaine et **abonnement mensuel** prélevé automatiquement sur le compte bancaire (résiliable : accroupi + clic droit sur la carte). Paiement en espèces ou par carte.
-- Réglages dans l'ordinateur de gestion (appli BILLETTERIE) : **nom de l'entreprise**, prix et **durée de validité** de chaque formule.
-- Tickets datés avec le **calendrier du monde** de MinePhone (date et heure du jeu).
-- **Validateur** : ticket ou abonnement valide = **signal redstone** de 3 s (portes, portillons…).
-- Le son du club (enceintes, tables DJ, écrans) peut être enregistré dans les vidéos de MinePhone.
+- Réglages dans l'ordinateur de gestion (appli BILLETTERIE) : nom de l'entreprise, prix et durée de validité de chaque formule.
+- Tickets datés avec le **calendrier du monde** de MinePhone.
+- **Scanner d'entrée** : ticket ou abonnement valide = **signal redstone** de 3 s (portes, portillons…).
 
 ## 📦 Installation
 
@@ -94,7 +97,7 @@
 ### Étapes
 
 1. Installez Minecraft 1.20.1 avec Forge 47.x.
-2. Téléchargez [`lapapeterie_cinematv-1.18.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
+2. Téléchargez [`lapapeterie_cinematv-1.18.1.jar`](../../releases/latest) depuis les [Releases](../../releases).
 3. Installez CinemaTV côté client et côté serveur en multijoueur.
 4. Installez **MCEF sur chaque client** : il est nécessaire au navigateur intégré.
 5. (Facultatif) Installez Simple Voice Chat côté client et serveur pour utiliser les fonctions vocales du microphone.
@@ -167,6 +170,7 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - NoCraft](https://github.com/Yahiito/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
 | [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
 | [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite) | Yahiito | Un seul écran pour choisir la qualité des textures de chaque mod, de 16x16 à 512x512. |
+| [La Papeterie - Temps](https://github.com/Yahiito/LaPapeterie-Temps) | Yahiito | Durée des journées réglable, soleil qui se couche plus tard l'été, calendrier du monde commun aux mods. |
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
