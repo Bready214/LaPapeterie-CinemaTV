@@ -1,0 +1,46 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "tube": "cinematv:block/neon_tube",
+  "metal": "cinematv:block/device_metal",
+  "cab": "cinematv:block/cabinet",
+  "screen": "cinematv:block/monitor_screen",
+  "mirror": "cinematv:block/mirror_glass",
+  "duct": "cinematv:block/duct",
+  "particle": "cinematv:block/device_metal"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    14
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#mirror"
+    },
+    "south": {
+     "texture": "#mirror"
+    },
+    "east": {
+     "texture": "#mirror"
+    },
+    "west": {
+     "texture": "#mirror"
+    },
+    "up": {
+     "texture": "#mirror"
+    },
+    "down": {
+     "texture": "#mirror"
+    }
+   }
+  }
+ ]
+}

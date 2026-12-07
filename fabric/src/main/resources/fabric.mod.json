@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "cinematv",
+  "version": "${version}",
+  "name": "La Papeterie - CinemaTV",
+  "description": "Écrans de cinéma et télévisions avec un OS intégré et un navigateur web.",
+  "authors": [
+    "Bready"
+  ],
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.cinematv.CinemaTV"
+    ],
+    "client": [
+      "com.cinematv.client.ClientSetup"
+    ],
+    "voicechat": [
+      "com.cinematv.compat.VoiceMicPlugin"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.14",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "mcef": "*"
+  },
+  "mixins": [
+    "cinematv.mixins.json"
+  ],
+  "accessWidener": "cinematv.accesswidener"
+}

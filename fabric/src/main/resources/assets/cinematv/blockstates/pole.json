@@ -1,0 +1,25 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "cinematv:block/pole_shaft"
+   }
+  },
+  {
+   "when": {
+    "bottom": "true"
+   },
+   "apply": {
+    "model": "cinematv:block/pole_base"
+   }
+  },
+  {
+   "when": {
+    "top": "true"
+   },
+   "apply": {
+    "model": "cinematv:block/pole_top"
+   }
+  }
+ ]
+}

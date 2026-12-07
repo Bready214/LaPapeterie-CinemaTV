@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "cinematv:block/vent_duct"
+  },
+  "axis=z": {
+   "model": "cinematv:block/vent_duct",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "cinematv:block/vent_duct",
+   "x": 90,
+   "y": 90
+  }
+ }
+}

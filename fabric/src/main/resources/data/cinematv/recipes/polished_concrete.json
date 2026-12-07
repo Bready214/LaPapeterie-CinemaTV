@@ -1,0 +1,9 @@
+{
+ "type": "minecraft:smelting",
+ "ingredient": {
+  "item": "minecraft:smooth_stone"
+ },
+ "result": "cinematv:polished_concrete",
+ "experience": 0.1,
+ "cookingtime": 200
+}

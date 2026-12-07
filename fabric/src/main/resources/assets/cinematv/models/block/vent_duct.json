@@ -1,0 +1,98 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "tube": "cinematv:block/neon_tube",
+  "metal": "cinematv:block/device_metal",
+  "cab": "cinematv:block/cabinet",
+  "screen": "cinematv:block/monitor_screen",
+  "mirror": "cinematv:block/mirror_glass",
+  "duct": "cinematv:block/duct",
+  "particle": "cinematv:block/device_metal"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    0,
+    1
+   ],
+   "to": [
+    13,
+    16,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#duct"
+    },
+    "south": {
+     "texture": "#duct"
+    },
+    "east": {
+     "texture": "#duct"
+    },
+    "west": {
+     "texture": "#duct"
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    0,
+    3
+   ],
+   "to": [
+    15,
+    16,
+    13
+   ],
+   "faces": {
+    "north": {
+     "texture": "#duct"
+    },
+    "south": {
+     "texture": "#duct"
+    },
+    "east": {
+     "texture": "#duct"
+    },
+    "west": {
+     "texture": "#duct"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    0,
+    2
+   ],
+   "to": [
+    14,
+    16,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#duct"
+    },
+    "south": {
+     "texture": "#duct"
+    },
+    "east": {
+     "texture": "#duct"
+    },
+    "west": {
+     "texture": "#duct"
+    },
+    "up": {
+     "texture": "#metal"
+    },
+    "down": {
+     "texture": "#metal"
+    }
+   }
+  }
+ ]
+}

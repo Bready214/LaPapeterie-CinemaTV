@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "CCC"
+ ],
+ "key": {
+  "C": {
+   "item": "cinematv:polished_concrete"
+  }
+ },
+ "result": {
+  "item": "cinematv:polished_concrete_slab",
+  "count": 6
+ }
+}

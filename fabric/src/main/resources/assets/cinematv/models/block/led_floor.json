@@ -1,0 +1,59 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "body": "cinematv:block/device_body",
+  "metal": "cinematv:block/device_metal",
+  "lens": "cinematv:block/lens",
+  "vent": "cinematv:block/vent",
+  "sfront": "cinematv:block/speaker_front",
+  "sside": "cinematv:block/speaker_side",
+  "djtop": "cinematv:block/dj_top",
+  "led": "cinematv:block/led_floor",
+  "smoke": "cinematv:block/smoke_body",
+  "mirror": "cinematv:block/mirror",
+  "tube": "cinematv:block/strobe_tube",
+  "band": "cinematv:block/cannon_band",
+  "chain": "minecraft:block/chain",
+  "particle": "cinematv:block/device_body"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#body",
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#body",
+     "cullface": "south"
+    },
+    "east": {
+     "texture": "#body",
+     "cullface": "east"
+    },
+    "west": {
+     "texture": "#body",
+     "cullface": "west"
+    },
+    "down": {
+     "texture": "#body",
+     "cullface": "down"
+    },
+    "up": {
+     "texture": "#led",
+     "cullface": "up"
+    }
+   }
+  }
+ ]
+}
