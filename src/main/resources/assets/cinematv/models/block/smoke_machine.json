@@ -29,16 +29,16 @@
     14
    ],
    "faces": {
-    "north": {
+    "north": {"uv": [0, 4, 16, 12], 
      "texture": "#smoke"
     },
-    "south": {
+    "south": {"uv": [0, 4, 16, 12], 
      "texture": "#smoke"
     },
-    "east": {
+    "east": {"uv": [0, 4, 16, 12], 
      "texture": "#smoke"
     },
-    "west": {
+    "west": {"uv": [0, 4, 16, 12], 
      "texture": "#smoke"
     },
     "up": {

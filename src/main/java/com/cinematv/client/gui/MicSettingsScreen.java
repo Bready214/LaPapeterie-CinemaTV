@@ -118,10 +118,9 @@ public class MicSettingsScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        g.fill(0, 0, width, height, 0xF00A0E16);
-        g.drawCenteredString(font, "MICRO DE LA TABLE DJ", width / 2, 14, 0xFF4FA3FF);
-        g.drawCenteredString(font, "Lier un micro / une oreillette : accroupi + clic droit sur la table avec l'objet",
-                width / 2, 26, 0xFF6B7891);
+        Look.backdrop(g, width, height, false);
+        Look.card(g, children(), 37);
+        Look.header(g, font, width, "MICRO DE LA TABLE DJ", "Lier un micro / une oreillette : accroupi + clic droit sur la table avec l'objet", Look.BLUE);
         super.render(g, mx, my, pt);
     }
 

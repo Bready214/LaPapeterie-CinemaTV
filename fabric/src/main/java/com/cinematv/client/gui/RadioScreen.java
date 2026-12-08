@@ -31,8 +31,9 @@ public class RadioScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        g.fill(0, 0, width, height, 0xF00A0E16);
-        g.drawCenteredString(font, "RADIOS EN DIRECT", width / 2, 24, 0xFFF57C00);
+        Look.backdrop(g, width, height, false);
+        Look.card(g, children(), 25);
+        Look.header(g, font, width, "RADIOS EN DIRECT", null, Look.ORANGE);
         super.render(g, mx, my, pt);
     }
 

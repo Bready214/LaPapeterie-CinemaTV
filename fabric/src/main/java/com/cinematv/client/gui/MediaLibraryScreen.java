@@ -89,15 +89,15 @@ public class MediaLibraryScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        g.fill(0, 0, width, height, 0xF00A0E16);
-        g.drawCenteredString(font, "MÉDIATHÈQUE DU SERVEUR", width / 2, 12, 0xFF4FA3FF);
+        Look.backdrop(g, width, height, false);
+        Look.card(g, children(), 37);
         String st = MediaCache.get().uploadStatus();
-        g.drawCenteredString(font, st.isEmpty() ? "Musiques (mp3, ogg, wav…), vidéos (webm conseillé), images" : st,
-                width / 2, 26, st.isEmpty() ? 0xFF6B7891 : 0xFFFFD54F);
+        Look.header(g, font, width, "MÉDIATHÈQUE DU SERVEUR", st.isEmpty() ? "Musiques (mp3, ogg, wav…), vidéos (webm conseillé), images" : " ", Look.BLUE);
+        if (!st.isEmpty()) g.drawCenteredString(font, st, width / 2, 21, Look.GOLD);
         if (MediaCache.get().list().isEmpty()) {
-            g.drawCenteredString(font, "Aucun média : clique sur « Importer… »", width / 2, height / 2, 0xFF888888);
+            g.drawCenteredString(font, "Aucun média : clique sur « Importer… »", width / 2, height / 2, Look.MUTED);
         }
-        if (deleteMode) g.drawCenteredString(font, "Clique sur un média pour le SUPPRIMER du serveur", width / 2, height - 40, 0xFFE57373);
+        if (deleteMode) Look.footer(g, font, width, height - 40, "Clique sur un média pour le SUPPRIMER du serveur", Look.ERROR);
         super.render(g, mx, my, pt);
     }
 

@@ -181,17 +181,17 @@ public class SpeakerSoundScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
         // Fond léger : on voit la zone dessinée dans le monde derrière le menu
-        g.fill(0, 0, width, height, 0x66000000);
-        g.drawCenteredString(font, positions.size() > 1 ? "Son de " + positions.size() + " enceintes" : "Son de l'enceinte",
-                width / 2, 10, 0xFF4FA3FF);
+        Look.backdrop(g, width, height, true);
+        Look.card(g, children(), 25);
+        Look.header(g, font, width, positions.size() > 1 ? "SON DE " + positions.size() + " ENCEINTES" : "SON DE L'ENCEINTE", null, Look.BLUE);
         int colW = Math.min(200, (width - 30) / 2);
-        g.drawCenteredString(font, "Zone de diffusion", width / 2 - 5 - colW / 2, 28, 0xFFAAAAAA);
-        g.drawCenteredString(font, "Effets de l'enceinte", width / 2 + 5 + colW / 2, 28, 0xFFAAAAAA);
+        g.drawCenteredString(font, "Zone de diffusion", width / 2 - 5 - colW / 2, 28, Look.LABEL);
+        g.drawCenteredString(font, "Effets de l'enceinte", width / 2 + 5 + colW / 2, 28, Look.LABEL);
         ClubDeviceBlockEntity be = be();
         if (be != null) {
             String src = be.linkedSource == null ? "Source : la plus proche (lier avec l'outil son)"
                     : "Source liée : " + be.linkedSource.toShortString();
-            g.drawCenteredString(font, src, width / 2, height - 40, 0xFF888888);
+            Look.footer(g, font, width, height - 40, src, Look.MUTED);
         }
         super.render(g, mouseX, mouseY, pt);
     }

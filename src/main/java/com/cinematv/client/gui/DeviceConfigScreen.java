@@ -145,14 +145,14 @@ public class DeviceConfigScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
-        renderBackground(g);
-        Component title = toolHand != null ? Component.literal("Outil de réglage — clic droit sur un appareil pour appliquer")
-                : state().getBlock().getName();
-        g.drawCenteredString(font, title, width / 2, 20, 0xFF4FA3FF);
-        g.drawCenteredString(font, "Couleur", width / 2, 38, 0xFFDDDDDD);
+        Look.backdrop(g, width, height, true);
+        Look.card(g, children(), 0);
+        if (toolHand != null) Look.header(g, font, width, "OUTIL DE RÉGLAGE", "Clic droit sur un appareil pour appliquer ces réglages", Look.BLUE);
+        else Look.header(g, font, width, state().getBlock().getName().getString(), null, Look.BLUE);
+        g.drawCenteredString(font, "Couleur", width / 2, 38, Look.LABEL);
         super.render(g, mouseX, mouseY, pt);
         int y = modeBass.getY() - 12;
-        g.drawCenteredString(font, "Lumière :", width / 2, y, 0xFFDDDDDD);
+        g.drawCenteredString(font, "Lumière", width / 2, y, Look.LABEL);
     }
 
     @Override

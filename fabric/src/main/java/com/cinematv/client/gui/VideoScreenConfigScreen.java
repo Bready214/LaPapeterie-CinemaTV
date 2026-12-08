@@ -92,10 +92,9 @@ public class VideoScreenConfigScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        g.fill(0, 0, width, height, 0x88000000);
-        g.drawCenteredString(font, "Screen — affiche la fenêtre VIDÉO (C) d'une table DJ", width / 2, 20, 0xFF4FA3FF);
-        g.drawCenteredString(font, "Lier aussi possible avec l'outil de réglage : accroupi + clic sur l'écran, puis clic sur la table",
-                width / 2, 32, 0xFF888888);
+        Look.backdrop(g, width, height, true);
+        Look.card(g, children(), 37);
+        Look.header(g, font, width, "ÉCRAN VIDÉO DE LA TABLE DJ", "Lier aussi avec l'outil de réglage : accroupi + clic sur l'écran, puis clic sur la table", Look.BLUE);
         super.render(g, mx, my, pt);
     }
 

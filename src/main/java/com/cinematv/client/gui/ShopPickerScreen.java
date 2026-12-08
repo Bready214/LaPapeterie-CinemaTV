@@ -58,9 +58,9 @@ public class ShopPickerScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        g.fillGradient(0, 0, width, height, 0xFF0D1B2A, 0xFF1B263B);
-        g.drawCenteredString(font, title.getString(), width / 2, 14, 0xFFFFFFFF);
-        g.drawCenteredString(font, children().size() <= 1 ? "Aucun appareil à " + range + " blocs" : "Choisis l'appareil à régler", width / 2, 28, 0xFF8899AA);
+        Look.backdrop(g, width, height, false);
+        Look.card(g, children(), 37);
+        Look.header(g, font, width, title.getString(), children().size() <= 1 ? "Aucun appareil à " + range + " blocs" : "Choisis l'appareil à régler", Look.BLUE);
         super.render(g, mx, my, pt);
     }
 

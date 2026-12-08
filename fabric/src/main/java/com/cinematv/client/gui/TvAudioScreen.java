@@ -90,9 +90,10 @@ public class TvAudioScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
-        g.fillGradient(0, 0, width, height, 0xF0101828, 0xF0050810);
-        g.drawCenteredString(font, "Effets audio", width / 2, 14, 0xFF4FA3FF);
-        g.drawCenteredString(font, "Égaliseur", width / 2, 82, 0xFFDDDDDD);
+        Look.backdrop(g, width, height, false);
+        Look.card(g, children(), 25);
+        Look.header(g, font, width, "EFFETS AUDIO", null, Look.BLUE);
+        g.drawCenteredString(font, "Égaliseur", width / 2, 82, Look.LABEL);
         super.render(g, mouseX, mouseY, pt);
     }
 

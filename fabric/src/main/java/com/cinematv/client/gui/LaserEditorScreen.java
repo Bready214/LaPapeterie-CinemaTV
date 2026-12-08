@@ -249,10 +249,13 @@ public class LaserEditorScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        g.fill(0, 0, width, height, 0xF0070A10);
+        Look.backdrop(g, width, height, false);
+        g.fillGradient(0, 0, width, 34, 0xF0141A28, 0xF00C111B);
+        g.fill(0, 34, width, 35, Look.alpha(Look.GREEN, 0x90));
         g.drawString(font, "PROGRAMME LASER" + (lasers.size() > 1 ? " · " + lasers.size() + " lasers" : "")
-                + " · " + prog.shapes.size() + " dessin(s) enchaînés", 20, 10, 0xFF66FF66);
-        g.drawString(font, "Clic : point · Glisser : déplacer (Maj = grille) · Clic droit : supprimer", 20, 22, 0xFF6B7891);
+                + " · " + prog.shapes.size() + " dessin(s) enchaînés", 20, 10, Look.GREEN);
+        g.drawString(font, "Clic : point · Glisser : déplacer (Maj = grille) · Clic droit : supprimer", 20, 22, Look.MUTED);
+        Look.shadow(g, cx - 1, cy - 1, cx + cs + 1, cy + cs + 1, 2, 3);
         g.fill(cx - 1, cy - 1, cx + cs + 1, cy + cs + 1, 0xFF2A3346);
         g.fill(cx, cy, cx + cs, cy + cs, 0xFF020304);
         for (int i = 1; i < 8; i++) {

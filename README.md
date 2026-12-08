@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.18.1-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.18.2-6C5CE7)
 
 </div>
 
@@ -97,7 +97,7 @@
 ### Étapes
 
 1. Installez Minecraft 1.20.1 avec Forge 47.x.
-2. Téléchargez [`lapapeterie_cinematv-1.18.1.jar`](../../releases/latest) depuis les [Releases](../../releases).
+2. Téléchargez [`lapapeterie_cinematv-1.18.2.jar`](../../releases/latest) depuis les [Releases](../../releases).
 3. Installez CinemaTV côté client et côté serveur en multijoueur.
 4. Installez **MCEF sur chaque client** : il est nécessaire au navigateur intégré.
 5. (Facultatif) Installez Simple Voice Chat côté client et serveur pour utiliser les fonctions vocales du microphone.

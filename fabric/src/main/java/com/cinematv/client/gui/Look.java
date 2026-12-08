@@ -76,6 +76,65 @@ public final class Look {
         }
     }
 
+    // ---------- charte commune des menus de réglage ----------
+    public static final int BLUE = 0xFF4FA3FF, GOLD = 0xFFFFD54F, PINK = 0xFFFF4FD8, ORANGE = 0xFFF57C00, GREEN = 0xFF66FF66;
+    public static final int TEXT = 0xFFE8ECF4, LABEL = 0xFFAEB6C8, MUTED = 0xFF7A859C, ERROR = 0xFFE57373;
+    private static final int CARD = 0xFF161B26;
+
+    /** Fond de menu : dégradé sombre et vignette. {@code seeThrough} laisse voir le monde (zones, éclairages réglés en direct). */
+    public static void backdrop(GuiGraphics g, int w, int h, boolean seeThrough) {
+        int a = seeThrough ? 0x70 : 0xE6;
+        g.fillGradient(0, 0, w, h, alpha(0x0E1320, a), alpha(0x05070C, a));
+        int v = Math.max(8, Math.min(w, h) / 10);
+        for (int i = 0; i < v; i++) {
+            int c = alpha(0, (int) (seeThrough ? 2 : 4) * (v - i) / v * 6);
+            g.fill(0, i, w, i + 1, c);
+            g.fill(0, h - 1 - i, w, h - i, c);
+        }
+    }
+
+    /** Bandeau de titre : titre dans la couleur du menu, sous-titre discret, filet d'accent. Renvoie le bas du bandeau. */
+    public static int header(GuiGraphics g, net.minecraft.client.gui.Font font, int w, String title, String sub, int accent) {
+        int h = sub == null || sub.isEmpty() ? 24 : 36;
+        g.fillGradient(0, 0, w, h, 0xF0141A28, 0xF00C111B);
+        g.fill(0, h, w, h + 1, alpha(accent, 0x90));
+        int tw = font.width(title);
+        g.fill(w / 2 - tw / 2 - 12, h - 1, w / 2 + tw / 2 + 12, h + 1, accent);
+        g.drawCenteredString(font, title, w / 2, 8, accent);
+        if (h > 24) g.drawCenteredString(font, GuiFitText.fit(font, sub, w - 20), w / 2, 21, LABEL);
+        return h + 1;
+    }
+
+    /** Carte en relief derrière les réglages d'un menu (boutons, champs, curseurs), d'après leur emprise. */
+    public static void card(GuiGraphics g, java.util.List<? extends net.minecraft.client.gui.components.events.GuiEventListener> children, int minY) {
+        int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE;
+        for (var c : children) {
+            if (!(c instanceof net.minecraft.client.gui.components.AbstractWidget wd) || !wd.visible) continue;
+            if (wd.getY() < minY) continue;
+            x0 = Math.min(x0, wd.getX()); y0 = Math.min(y0, wd.getY());
+            x1 = Math.max(x1, wd.getX() + wd.getWidth()); y1 = Math.max(y1, wd.getY() + wd.getHeight());
+        }
+        if (x0 == Integer.MAX_VALUE) return;
+        panel(g, x0 - 10, y0 - 10, x1 + 10, y1 + 10, 6, CARD);
+    }
+
+    /** Ligne d'aide en bas de l'écran, dans une pastille. */
+    public static void footer(GuiGraphics g, net.minecraft.client.gui.Font font, int w, int y, String text, int color) {
+        String s = GuiFitText.fit(font, text, w - 30);
+        int tw = font.width(s);
+        round(g, w / 2 - tw / 2 - 8, y - 4, w / 2 + tw / 2 + 8, y + 12, 6, 0xC0101520);
+        g.drawCenteredString(font, s, w / 2, y, color);
+    }
+
+    /** Coupe un texte trop long avec « … ». */
+    static final class GuiFitText {
+        static String fit(net.minecraft.client.gui.Font font, String s, int max) {
+            if (font.width(s) <= max) return s;
+            while (!s.isEmpty() && font.width(s + "…") > max) s = s.substring(0, s.length() - 1);
+            return s + "…";
+        }
+    }
+
     /** Fond de châssis brossé (lignes fines horizontales). */
     public static void brushed(GuiGraphics g, int x0, int y0, int x1, int y1, int top, int bottom) {
         g.fillGradient(x0, y0, x1, y1, top, bottom);

@@ -113,14 +113,14 @@ public class TicketMachineScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        g.fill(0, 0, width, height, 0xCC000000);
-        g.drawCenteredString(font, "DISTRIBUTEUR DE TICKETS", width / 2, 12, 0xFFFFD54F);
-        g.drawCenteredString(font, "Paiement en espèces ou par carte (La Papeterie - Économie) · recette versée au gérant", width / 2, 22, 0xFF888888);
+        Look.backdrop(g, width, height, false);
+        Look.card(g, children(), 37);
+        Look.header(g, font, width, "DISTRIBUTEUR DE TICKETS", "Paiement en espèces ou par carte (La Papeterie - Économie) · recette versée au gérant", Look.GOLD);
         int x = width / 2 - 150;
-        g.drawString(font, "Formule", x, rowsY - 10, 0xFFAAAAAA);
-        g.drawString(font, "Prix (€)", x + 140, rowsY - 10, 0xFFAAAAAA);
-        g.drawString(font, "Validité (jours)", x + 225, rowsY - 10, 0xFFAAAAAA);
-        g.drawString(font, "Abonnement : prélevé automatiquement à chaque fin de période", x, rowsY + 3 * 22 + 30, 0xFF667788);
+        g.drawString(font, "Formule", x, rowsY - 10, Look.LABEL);
+        g.drawString(font, "Prix (€)", x + 140, rowsY - 10, Look.LABEL);
+        g.drawString(font, "Validité (jours)", x + 225, rowsY - 10, Look.LABEL);
+        g.drawString(font, "Abonnement : prélevé automatiquement à chaque fin de période", x, rowsY + 3 * 22 + 30, Look.MUTED);
         super.render(g, mx, my, pt);
     }
 

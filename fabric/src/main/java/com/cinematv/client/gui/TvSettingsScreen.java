@@ -57,10 +57,11 @@ public class TvSettingsScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
-        g.fillGradient(0, 0, width, height, 0xF0101828, 0xF0050810);
-        g.drawCenteredString(font, "Réglages de l'écran", width / 2, 30, 0xFF4FA3FF);
-        g.drawCenteredString(font, "Largeur : " + w + " blocs", width / 2, 66, 0xFFFFFFFF);
-        g.drawCenteredString(font, "Hauteur : " + h + " blocs", width / 2, 96, 0xFFFFFFFF);
+        Look.backdrop(g, width, height, false);
+        Look.card(g, children(), 25);
+        Look.header(g, font, width, "RÉGLAGES DE L'ÉCRAN", null, Look.BLUE);
+        g.drawCenteredString(font, "Largeur : " + w + " blocs", width / 2, 66, Look.TEXT);
+        g.drawCenteredString(font, "Hauteur : " + h + " blocs", width / 2, 96, Look.TEXT);
         super.render(g, mouseX, mouseY, pt);
     }
 

@@ -102,7 +102,7 @@
     "west": {
      "texture": "#body"
     },
-    "up": {
+    "up": {"uv": [5.6, 0, 10.4, 16], 
      "texture": "#djtop"
     }
    }

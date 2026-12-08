@@ -144,13 +144,13 @@ public class ShopScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        g.fill(0, 0, width, height, 0xDD0A0A12);
+        Look.backdrop(g, width, height, false);
         Object s = be();
         String title = s instanceof ShopBlockEntity sb ? sb.company() : s instanceof BarPrices bp ? bp.company : "";
-        g.drawCenteredString(font, title, width / 2, 12, 0xFFFFD54F);
         String sub = s instanceof TicketMachineBlockEntity m ? (m.event.isEmpty() ? "Billetterie" : "Billetterie · " + m.event) : "Carte du bar";
-        g.drawCenteredString(font, sub + " · " + Cal.full(minecraft.level.getDayTime()), width / 2, 25, 0xFF9AA0B4);
-        if (entries.isEmpty()) g.drawCenteredString(font, "Rien à vendre pour le moment", width / 2, listY + 20, 0xFF888888);
+        Look.inset(g, listX - 4, listY - 4, listX + listW + 2, listY + listH + 4, 5, 0xFF141824);
+        Look.header(g, font, width, title.isEmpty() ? sub : title, sub + " · " + Cal.full(minecraft.level.getDayTime()), Look.GOLD);
+        if (entries.isEmpty()) g.drawCenteredString(font, "Rien à vendre pour le moment", width / 2, listY + 20, Look.MUTED);
         int cw = listW / cols;
         g.enableScissor(listX, listY, listX + listW, listY + listH);
         for (int i = 0; i < entries.size(); i++) {

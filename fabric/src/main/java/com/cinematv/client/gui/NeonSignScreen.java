@@ -79,9 +79,9 @@ public class NeonSignScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        g.fill(0, 0, width, height, 0x99000000);
-        g.drawCenteredString(font, "ENSEIGNE NÉON", width / 2, 22, 0xFFFF4FD8);
-        g.drawCenteredString(font, "Couleur : depuis l'ordinateur de gestion ou avec l'outil de réglage", width / 2, 34, 0xFF888888);
+        Look.backdrop(g, width, height, true);
+        Look.card(g, children(), 37);
+        Look.header(g, font, width, "ENSEIGNE NÉON", "Couleur : depuis l'ordinateur de gestion ou avec l'outil de réglage", Look.PINK);
         super.render(g, mx, my, pt);
     }
 

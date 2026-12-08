@@ -117,18 +117,19 @@ public class NpcScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        g.fill(0, 0, width, height, 0xCC000000);
-        g.drawCenteredString(font, "PERSONNEL DE LA BOÎTE", width / 2, 14, 0xFFFFD54F);
+        Look.backdrop(g, width, height, false);
+        Look.card(g, children(), 50);
+        Look.header(g, font, width, "PERSONNEL DE LA BOÎTE", null, Look.GOLD);
         int x = width / 2 - 120;
-        g.drawString(font, "Nom", x, 56, 0xFFAAAAAA);
+        g.drawString(font, "Nom", x, 56, Look.LABEL);
         if (role == ClubNpc.DANCER) {
-            g.drawString(font, "Danse (nom de l'emote, dossier emotes/ ou intégrée)", x, 86, 0xFFAAAAAA);
-            g.drawString(font, "Zone (blocs) · Danse (s) · Balade (s)", x, 116, 0xFFAAAAAA);
-            g.drawCenteredString(font, com.cinematv.client.npc.NpcAnim.available() ? "§aEmotecraft détecté" : "§cEmotecraft absent : danse simplifiée",
-                    width / 2, height - 20, 0xFFFFFFFF);
+            g.drawString(font, "Danse (nom de l'emote, dossier emotes/ ou intégrée)", x, 86, Look.LABEL);
+            g.drawString(font, "Zone (blocs) · Danse (s) · Balade (s)", x, 116, Look.LABEL);
+            boolean emotes = com.cinematv.client.npc.NpcAnim.available();
+            Look.footer(g, font, width, height - 20, emotes ? "Emotecraft détecté" : "Emotecraft absent : danse simplifiée", emotes ? 0xFF7CDB8A : Look.ERROR);
         } else {
-            g.drawString(font, "Zone (blocs autour de sa place)", x, 116, 0xFFAAAAAA);
-            g.drawCenteredString(font, "Clic droit sur le barman : commander à la caisse la plus proche", width / 2, height - 20, 0xFF888888);
+            g.drawString(font, "Zone (blocs autour de sa place)", x, 116, Look.LABEL);
+            Look.footer(g, font, width, height - 20, "Clic droit sur le barman : commander à la caisse la plus proche", Look.MUTED);
         }
         super.render(g, mx, my, pt);
     }

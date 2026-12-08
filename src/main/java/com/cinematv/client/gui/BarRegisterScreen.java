@@ -74,19 +74,22 @@ public class BarRegisterScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        g.fill(0, 0, width, height, 0xCC000000);
-        g.drawCenteredString(font, "BOÎTE DE NUIT · PRIX DU BAR (€)", width / 2, 12, 0xFFFFD54F);
+        Look.backdrop(g, width, height, false);
         int n = BarPrices.MENU.length, half = (n + 1) / 2, colW = 210, x0 = width / 2 - colW;
+        Look.panel(g, x0 - 8, top - 16, x0 + 2 * colW + 4, top + half * 19 + 4, 6, 0xFF161B26);
+        Look.header(g, font, width, "BOÎTE DE NUIT · PRIX DU BAR (€)", null, Look.GOLD);
+        g.fill(x0 + colW - 4, top - 12, x0 + colW - 3, top + half * 19, 0x30FFFFFF);
         for (int c = 0; c < 2; c++) {
-            g.drawString(font, "Verre", x0 + c * colW + 100, top - 11, 0xFFAAAAAA);
-            g.drawString(font, "Bouteille", x0 + c * colW + 152, top - 11, 0xFFAAAAAA);
+            g.drawString(font, "Verre", x0 + c * colW + 100, top - 11, Look.LABEL);
+            g.drawString(font, "Bouteille", x0 + c * colW + 152, top - 11, Look.LABEL);
         }
         for (int i = 0; i < n; i++) {
             Drink d = BarPrices.MENU[i];
             int x = x0 + (i / half) * colW, y = top + (i % half) * 19;
-            g.drawString(font, ShopScreen.Clip.fit(font, d.name + (d.alcohol ? " " + d.degree + "°" : ""), 95), x, y + 4, 0xFFFFFFFF);
+            if (i % 2 == 0) g.fill(x - 4, y, x + colW - 8, y + 18, 0x0CFFFFFF);
+            g.drawString(font, ShopScreen.Clip.fit(font, d.name + (d.alcohol ? " " + d.degree + "°" : ""), 95), x, y + 5, Look.TEXT);
         }
-        g.drawCenteredString(font, "Case vide = pas à la carte · un verre servi = 2 doses d'alcool ou 4 de diluant", width / 2, height - 40, 0xFF667788);
+        Look.footer(g, font, width, height - 40, "Case vide = pas à la carte · un verre servi = 2 doses d'alcool ou 4 de diluant", Look.MUTED);
         super.render(g, mx, my, pt);
     }
 

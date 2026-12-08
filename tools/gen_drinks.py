@@ -65,6 +65,46 @@ def round_(r, y0, y1, uv, top, name, tex='#0'):
             box(8 - r, y0, 8 - r, 8 + r, y1, 8 + r, uv, top, tex, name=name, rot=45)]
 
 
+def cyl(r, y0, y1, uv, top, name, tex='#0', sides=16):
+    """Cylindre à 16 pans : un panneau fin par pan, chacun avec sa tranche de texture,
+    pour que l'étiquette fasse le tour (lue en entier de face, répétée au dos).
+    Rotations Minecraft limitées à ±22,5/45° : chaque pan est posé sur la face N/E/S/O la plus proche puis tourné."""
+    import math
+    s = 2 * r * math.tan(math.pi / sides) + 0.02
+    t = 0.05
+    u0, v0, u1, v1 = uv
+    els = []
+    for k in range(sides):
+        phi = k * 360 / sides                     # depuis le nord, vers l'est
+        b = int(round(phi / 90.0)) % 4 * 90       # face de base
+        a = phi - b
+        if a > 180: a -= 360
+        if a < -180: a += 360
+        psi = phi if phi <= 180 else phi - 360
+        if psi > 90: psi -= 180                   # dos : même étiquette
+        elif psi < -90: psi += 180
+        f = (90 - psi) / 180.0                    # gauche -> droite vu de face
+        w = (u1 - u0) / (sides / 2)
+        uc = u0 + (u1 - u0) * f
+        ua, ub = max(u0, uc - w / 2), min(u1, uc + w / 2)
+        if b == 0:   fr, to, face = [8 - s / 2, y0, 8 - r], [8 + s / 2, y1, 8 - r + t], 'north'
+        elif b == 90:  fr, to, face = [8 + r - t, y0, 8 - s / 2], [8 + r, y1, 8 + s / 2], 'east'
+        elif b == 180: fr, to, face = [8 - s / 2, y0, 8 + r - t], [8 + s / 2, y1, 8 + r], 'south'
+        else:          fr, to, face = [8 - r, y0, 8 - s / 2], [8 - r + t, y1, 8 + s / 2], 'west'
+        e = {'name': name, 'from': [round(c, 4) for c in fr], 'to': [round(c, 4) for c in to],
+             'faces': {face: {'uv': [round(ua, 4), v0, round(ub, 4), v1], 'texture': tex}}}
+        if a:
+            # angle Minecraft : positif = sens antihoraire vu du dessus (de l'est vers le nord)
+            e['rotation'] = {'angle': -a, 'axis': 'y', 'origin': [8, y0, 8]}
+        els.append(e)
+    # dessus / dessous : octogone inscrit
+    ri = r * math.cos(math.pi / 8) - 0.01
+    for rot in (0, 45):
+        e = box(8 - ri, y0, 8 - ri, 8 + ri, y1, 8 + ri, uv, top, tex, name=name, rot=rot, faces=('up', 'down'))
+        els.append(e)
+    return els
+
+
 def square(r, y0, y1, uv, top, name):
     return [box(8 - r, y0, 8 - r, 8 + r, y1, 8 + r, uv, top, name=name)]
 

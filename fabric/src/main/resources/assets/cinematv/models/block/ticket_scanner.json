@@ -83,7 +83,7 @@
     11
    ],
    "faces": {
-    "north": {
+    "north": {"uv": [0, 0, 16, 16], 
      "texture": "#face"
     },
     "south": {
@@ -95,7 +95,7 @@
     "west": {
      "texture": "#body"
     },
-    "up": {
+    "up": {"uv": [0, 0, 16, 16], 
      "texture": "#face"
     },
     "down": {
