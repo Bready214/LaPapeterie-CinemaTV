@@ -29,6 +29,7 @@ public class RemoteScreen extends Screen {
 
     @Override
     protected void init() {
+        com.cinematv.client.MediaCache.get().refresh(); // vidéos ajoutées au dossier serveur depuis la dernière fois
         keys.clear();
         left = width - W - 30;
         top = Math.max(4, height / 2 - H / 2);
