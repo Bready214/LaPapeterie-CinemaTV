@@ -25,10 +25,18 @@ public class BrowserControlScreen extends Screen {
     private int bx, by, bw, bh; // zone d'affichage du navigateur (coordonnées GUI)
     private int ticks;
 
+    /** Petite fenêtre (télé + télécommande) : le monde reste visible, Entrée rend la main à la télécommande. */
+    private final boolean mini;
+
     public BrowserControlScreen(Screen parent, ScreenBlockEntity be) {
+        this(parent, be, false);
+    }
+
+    public BrowserControlScreen(Screen parent, ScreenBlockEntity be, boolean mini) {
         super(Component.literal("Navigateur"));
         this.parent = parent;
         this.be = be;
+        this.mini = mini;
     }
 
     private MCEFBrowser browser() {
@@ -71,15 +79,15 @@ public class BrowserControlScreen extends Screen {
 
     /** Garde le format de l'écran (bandes noires si besoin). */
     private void layoutBrowser() {
-        int availW = width - 8, availH = height - BAR - 4;
-        double ratio = (double) be.getHeight() / be.getWidth();
+        int availW = mini ? width * 3 / 5 : width - 8, availH = height - BAR - 4;
+        double ratio = mini ? 9 / 16.0 : (double) be.getHeight() / be.getWidth();
         bw = availW;
         bh = (int) (availW * ratio);
         if (bh > availH) {
             bh = availH;
             bw = (int) (availH / ratio);
         }
-        bx = (width - bw) / 2;
+        bx = mini ? 8 : (width - bw) / 2;
         by = BAR + (availH - bh) / 2;
     }
 
@@ -177,6 +185,16 @@ public class BrowserControlScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        if (mini && !urlBox.isFocused() && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER)) {
+            var br = browser();
+            if (br != null) {
+                br.sendKeyPress(Numpad.key(key), Numpad.scan(key, scan), mods);
+                br.sendKeyTyped((char) 13, mods);
+                br.sendKeyRelease(Numpad.key(key), Numpad.scan(key, scan), mods);
+            }
+            minecraft.setScreen(parent);
+            return true;
+        }
         if (key == GLFW.GLFW_KEY_ESCAPE) {
             onClose();
             return true;
@@ -219,8 +237,14 @@ public class BrowserControlScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
-        g.fill(0, 0, width, height, 0xFF000000);
-        g.fill(0, 0, width, BAR, 0xFF1A2233);
+        if (mini) {
+            g.fill(0, 0, width, BAR, 0xC01A2233);
+            g.fill(bx - 3, by - 3, bx + bw + 3, by + bh + 3, 0xFF101010);
+            g.drawString(font, "Clavier + souris actifs  ·  Entrée : retour à la télécommande", bx, by + bh + 6, 0xFFDDDDDD);
+        } else {
+            g.fill(0, 0, width, height, 0xFF000000);
+            g.fill(0, 0, width, BAR, 0xFF1A2233);
+        }
         BrowserManager.Entry e = BrowserManager.get().request(be);
         if (e != null) {
             g.blit(e.texture, bx, by, bw, bh, 0f, 0f, e.resW, e.resH, e.resW, e.resH);

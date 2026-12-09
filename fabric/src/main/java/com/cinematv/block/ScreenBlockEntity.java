@@ -142,6 +142,7 @@ public class ScreenBlockEntity extends BlockEntity implements NamedDevice, Brows
             String n = com.cinematv.media.MediaStore.clean(url.substring(6));
             return n == null ? "" : "media:" + n;
         }
+        if (lower.matches("tvos:[a-z]{0,16}")) return lower; // OS de la télé (page locale)
         if (!lower.startsWith("http://") && !lower.startsWith("https://")) return "";
         return url;
     }

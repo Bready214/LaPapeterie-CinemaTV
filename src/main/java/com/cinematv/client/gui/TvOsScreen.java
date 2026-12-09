@@ -28,7 +28,7 @@ public class TvOsScreen extends Screen {
             new App("Twitch", 0xFF9146FF, "https://www.twitch.tv"),
             new App("Dailymotion", 0xFF0066DC, "https://www.dailymotion.com"),
             new App("Navigateur", 0xFF2E7D32, "https://www.google.com"),
-            new App("Netflix", 0xFFB20710, null),
+            new App("Papeflix", 0xFFE50914, "papeflix:"),
             new App("Radio", 0xFFF57C00, "radio:"),
             new App("Médias", 0xFF00897B, "media:"),
     };
@@ -92,15 +92,18 @@ public class TvOsScreen extends Screen {
             }));
             return;
         }
-        if ("radio:".equals(app.url)) {
-            minecraft.setScreen(new RadioScreen(this, url -> {
+        if ("papeflix:".equals(app.url)) {
+            minecraft.setScreen(new PapeflixScreen(this, url -> {
                 ClientHooks.send(be, url, be.getWidth(), be.getHeight(), be.getVolume(), true);
                 minecraft.setScreen(new BrowserControlScreen(this, be));
             }));
             return;
         }
-        if (app.url == null) {
-            notice = Component.literal("Netflix bloque les navigateurs intégrés (protection DRM Widevine) : impossible à lire en jeu.");
+        if ("radio:".equals(app.url)) {
+            minecraft.setScreen(new RadioScreen(this, url -> {
+                ClientHooks.send(be, url, be.getWidth(), be.getHeight(), be.getVolume(), true);
+                minecraft.setScreen(new BrowserControlScreen(this, be));
+            }));
             return;
         }
         openUrl(app.url);

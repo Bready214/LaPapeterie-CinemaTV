@@ -80,5 +80,19 @@
   "item.cinematv.subscription_card": "Carte d'abonnement",
   "item.cinematv.barman": "Barman",
   "item.cinematv.dancer": "Danseuse",
-  "entity.cinematv.club_npc": "Personnel de la boîte"
+  "entity.cinematv.club_npc": "Personnel de la boîte",
+  "block.cinematv.tv": "Télé connectée (sur pied)",
+  "block.cinematv.tv_wall": "Télé connectée (murale)",
+  "block.cinematv.tv_small": "Petite télé (sur pied)",
+  "block.cinematv.tv_small_wall": "Petite télé (murale)",
+  "block.cinematv.tv_large": "Grande télé (sur pied)",
+  "block.cinematv.tv_large_wall": "Grande télé (murale)",
+  "block.cinematv.tv_flat": "Télé écran plat (sur pied)",
+  "block.cinematv.tv_flat_wall": "Télé écran plat (murale)",
+  "item.cinematv.remote": "Télécommande",
+  "block.cinematv.bar_counter_marble": "Comptoir de bar (marbre blanc)",
+  "block.cinematv.bar_counter_marble_black": "Comptoir de bar (marbre noir)",
+  "block.cinematv.bar_counter_light": "Comptoir de bar (bois clair)",
+  "block.cinematv.bar_counter_industrial": "Comptoir de bar (industriel)",
+  "block.cinematv.bar_counter_lounge": "Comptoir de bar (lounge velours)"
 }

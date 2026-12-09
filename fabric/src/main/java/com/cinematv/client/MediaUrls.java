@@ -6,6 +6,7 @@ package com.cinematv.client;
  */
 public final class MediaUrls {
     public static String resolve(String url) {
+        if (url != null && url.startsWith("tvos:")) return TvOs.pageUrl(url.substring(5));
         if (url != null && url.startsWith("media:")) return MediaCache.get().localUrl(url.substring(6));
         return url;
     }

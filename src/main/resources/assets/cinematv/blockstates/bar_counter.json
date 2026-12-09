@@ -17,28 +17,6 @@
     "shape": "inner_right"
    },
    "apply": {
-    "model": "cinematv:block/bar_counter_inner"
-   }
-  },
-  {
-   "when": {
-    "hanging": "false",
-    "facing": "north",
-    "shape": "inner_left"
-   },
-   "apply": {
-    "model": "cinematv:block/bar_counter_inner",
-    "y": 270,
-    "uvlock": false
-   }
-  },
-  {
-   "when": {
-    "hanging": "false",
-    "facing": "north",
-    "shape": "outer_right"
-   },
-   "apply": {
     "model": "cinematv:block/bar_counter_outer"
    }
   },
@@ -46,10 +24,32 @@
    "when": {
     "hanging": "false",
     "facing": "north",
-    "shape": "outer_left"
+    "shape": "inner_left"
    },
    "apply": {
     "model": "cinematv:block/bar_counter_outer",
+    "y": 270,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "hanging": "false",
+    "facing": "north",
+    "shape": "outer_right"
+   },
+   "apply": {
+    "model": "cinematv:block/bar_counter_inner"
+   }
+  },
+  {
+   "when": {
+    "hanging": "false",
+    "facing": "north",
+    "shape": "outer_left"
+   },
+   "apply": {
+    "model": "cinematv:block/bar_counter_inner",
     "y": 270,
     "uvlock": false
    }
@@ -72,7 +72,7 @@
     "shape": "inner_right"
    },
    "apply": {
-    "model": "cinematv:block/bar_counter_inner",
+    "model": "cinematv:block/bar_counter_outer",
     "y": 90
    }
   },
@@ -83,7 +83,7 @@
     "shape": "inner_left"
    },
    "apply": {
-    "model": "cinematv:block/bar_counter_inner",
+    "model": "cinematv:block/bar_counter_outer",
     "uvlock": false
    }
   },
@@ -94,7 +94,7 @@
     "shape": "outer_right"
    },
    "apply": {
-    "model": "cinematv:block/bar_counter_outer",
+    "model": "cinematv:block/bar_counter_inner",
     "y": 90
    }
   },
@@ -105,7 +105,7 @@
     "shape": "outer_left"
    },
    "apply": {
-    "model": "cinematv:block/bar_counter_outer",
+    "model": "cinematv:block/bar_counter_inner",
     "uvlock": false
    }
   },
@@ -127,7 +127,7 @@
     "shape": "inner_right"
    },
    "apply": {
-    "model": "cinematv:block/bar_counter_inner",
+    "model": "cinematv:block/bar_counter_outer",
     "y": 180
    }
   },
@@ -138,7 +138,7 @@
     "shape": "inner_left"
    },
    "apply": {
-    "model": "cinematv:block/bar_counter_inner",
+    "model": "cinematv:block/bar_counter_outer",
     "y": 90,
     "uvlock": false
    }
@@ -150,7 +150,7 @@
     "shape": "outer_right"
    },
    "apply": {
-    "model": "cinematv:block/bar_counter_outer",
+    "model": "cinematv:block/bar_counter_inner",
     "y": 180
    }
   },
@@ -161,7 +161,7 @@
     "shape": "outer_left"
    },
    "apply": {
-    "model": "cinematv:block/bar_counter_outer",
+    "model": "cinematv:block/bar_counter_inner",
     "y": 90,
     "uvlock": false
    }
@@ -184,7 +184,7 @@
     "shape": "inner_right"
    },
    "apply": {
-    "model": "cinematv:block/bar_counter_inner",
+    "model": "cinematv:block/bar_counter_outer",
     "y": 270
    }
   },
@@ -195,7 +195,7 @@
     "shape": "inner_left"
    },
    "apply": {
-    "model": "cinematv:block/bar_counter_inner",
+    "model": "cinematv:block/bar_counter_outer",
     "y": 180,
     "uvlock": false
    }
@@ -207,7 +207,7 @@
     "shape": "outer_right"
    },
    "apply": {
-    "model": "cinematv:block/bar_counter_outer",
+    "model": "cinematv:block/bar_counter_inner",
     "y": 270
    }
   },
@@ -218,7 +218,7 @@
     "shape": "outer_left"
    },
    "apply": {
-    "model": "cinematv:block/bar_counter_outer",
+    "model": "cinematv:block/bar_counter_inner",
     "y": 180,
     "uvlock": false
    }

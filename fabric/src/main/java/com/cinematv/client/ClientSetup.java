@@ -49,7 +49,7 @@ public final class ClientSetup implements net.fabricmc.api.ClientModInitializer 
         // Capture de diffusion, FOV, main, HUD, déplacement et clic gauche du micro : voir les mixins (GameRendererMixin, GuiMixin, LocalPlayerMixin, MinecraftMixin)
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {
             com.cinematv.item.MicrophoneItem.CROWD.clear();
-            BrowserManager.get().closeAll();
+            mc.execute(BrowserManager.get()::closeAll); // GL : doit tourner sur le fil de rendu
             BroadcastManager.get().clear();
         });
     }

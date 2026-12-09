@@ -67,6 +67,22 @@ public final class MediaCache {
     }
 
     /** Adresse locale d'un média (file://…), ou page d'attente pendant le téléchargement. */
+    /** Fichier déjà en cache (sans lancer de téléchargement), ou null. */
+    public String cachedUri(String name) {
+        try {
+            Path f = dir().resolve(name);
+            long expected = sizeOf(name);
+            return Files.isRegularFile(f) && (expected < 0 || Files.size(f) == expected) ? f.toUri().toString() : null;
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /** Dossier du cache local (aussi utilisé pour la page de l'OS télé). */
+    public static Path cacheDir() throws IOException {
+        return dir();
+    }
+
     public String localUrl(String name) {
         try {
             Path f = dir().resolve(name);

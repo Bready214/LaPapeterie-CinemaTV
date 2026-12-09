@@ -55,7 +55,34 @@ public class CinemaTV {
 
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<ScreenBlockEntity>> SCREEN_BE = BLOCK_ENTITIES.register("screen",
-            () -> BlockEntityType.Builder.of(ScreenBlockEntity::new, SCREEN.get()).build(null));
+            () -> BlockEntityType.Builder.of(ScreenBlockEntity::new,
+                    java.util.stream.Stream.concat(java.util.stream.Stream.of(SCREEN, CinemaTV.TV, CinemaTV.TV_WALL), CinemaTV.TV_MORE.stream())
+                            .map(RegistryObject::get).toArray(Block[]::new)).build(null));
+
+    public static final RegistryObject<Block> TV = BLOCKS.register("tv", () -> new com.cinematv.block.TvBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5f).sound(SoundType.METAL).noOcclusion(), false));
+    public static final RegistryObject<Item> TV_ITEM = ITEMS.register("tv", () -> new BlockItem(TV.get(), new Item.Properties()));
+    public static final RegistryObject<Block> TV_WALL = BLOCKS.register("tv_wall", () -> new com.cinematv.block.TvBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5f).sound(SoundType.METAL).noOcclusion(), true));
+    public static final RegistryObject<Item> TV_WALL_ITEM = ITEMS.register("tv_wall", () -> new BlockItem(TV_WALL.get(), new Item.Properties()));
+    /** Autres télés : petite, grande, écran plat (sur pied + murale). Modèles : tools/gen_tv.py */
+    public static final java.util.List<RegistryObject<Block>> TV_MORE = new java.util.ArrayList<>();
+    public static final java.util.List<RegistryObject<Item>> TV_MORE_ITEMS = new java.util.ArrayList<>();
+
+    static {
+        Object[][] tvs = {{"tv_small", 0.75f, false}, {"tv_large", 1.5f, false}, {"tv_flat", 1.25f, true}};
+        for (Object[] t : tvs) for (boolean wall : new boolean[]{false, true}) {
+            String id = t[0] + (wall ? "_wall" : "");
+            RegistryObject<Block> b = BLOCKS.register(id, () -> new com.cinematv.block.TvBlock(
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5f).sound(SoundType.METAL).noOcclusion(),
+                    wall, (Float) t[1], (Boolean) t[2]));
+            TV_MORE.add(b);
+            TV_MORE_ITEMS.add(ITEMS.register(id, () -> new BlockItem(b.get(), new Item.Properties())));
+        }
+    }
+
+    public static final RegistryObject<Item> REMOTE = ITEMS.register("remote",
+            () -> new com.cinematv.item.RemoteItem(new Item.Properties().stacksTo(1)));
 
     public static final RegistryObject<Block> VIDEO_SCREEN = BLOCKS.register("video_screen",
             () -> new com.cinematv.block.VideoScreenBlock(BlockBehaviour.Properties.of()
@@ -103,6 +130,21 @@ public class CinemaTV {
         }
     }
 
+    /** Variantes du comptoir de bar (même comportement, autres matériaux). */
+    public static final String[] BAR_VARIANTS = {"marble", "marble_black", "light", "industrial", "lounge"};
+    public static final java.util.List<RegistryObject<Block>> BAR_VARIANT_BLOCKS = new java.util.ArrayList<>();
+    public static final java.util.List<RegistryObject<Item>> BAR_VARIANT_ITEMS = new java.util.ArrayList<>();
+
+    static {
+        for (String v : BAR_VARIANTS) {
+            RegistryObject<Block> block = BLOCKS.register("bar_counter_" + v, () -> new com.cinematv.block.BarCounterBlock(
+                    ClubDeviceBlock.Kind.BAR_COUNTER, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
+                            .strength(1.5f).sound(v.startsWith("marble") ? SoundType.STONE : SoundType.WOOD).noOcclusion()));
+            BAR_VARIANT_BLOCKS.add(block);
+            BAR_VARIANT_ITEMS.add(ITEMS.register("bar_counter_" + v, () -> new BlockItem(block.get(), new Item.Properties())));
+        }
+    }
+
     /** Décor du bar (sans logique). */
     public static final Map<DecorBlock.Kind, RegistryObject<Item>> DECOR_ITEMS = new EnumMap<>(DecorBlock.Kind.class);
 
@@ -133,7 +175,8 @@ public class CinemaTV {
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<ClubDeviceBlockEntity>> CLUB_BE = BLOCK_ENTITIES.register("club_device",
             () -> BlockEntityType.Builder.of(ClubDeviceBlockEntity::new,
-                    CLUB_BLOCKS.values().stream().map(RegistryObject::get).toArray(Block[]::new)).build(null));
+                    java.util.stream.Stream.concat(CLUB_BLOCKS.values().stream(), BAR_VARIANT_BLOCKS.stream())
+                            .map(RegistryObject::get).toArray(Block[]::new)).build(null));
 
     public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTITIES =
             DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MODID);
@@ -232,6 +275,10 @@ public class CinemaTV {
             .icon(() -> new ItemStack(SCREEN_ITEM.get()))
             .displayItems((params, out) -> {
                 out.accept(SCREEN_ITEM.get());
+                out.accept(TV_ITEM.get());
+                out.accept(TV_WALL_ITEM.get());
+                TV_MORE_ITEMS.forEach(i -> out.accept(i.get()));
+                out.accept(REMOTE.get());
                 out.accept(VIDEO_SCREEN_ITEM.get());
                 out.accept(CONFIG_TOOL.get());
                 out.accept(SOUND_TOOL.get());
@@ -251,6 +298,7 @@ public class CinemaTV {
                 out.accept(POLISHED_CONCRETE_SLAB_ITEM.get());
                 out.accept(STAGE_LIGHT_ITEM.get());
                 CLUB_ITEMS.values().forEach(i -> out.accept(i.get()));
+                BAR_VARIANT_ITEMS.forEach(i -> out.accept(i.get()));
                 DECOR_ITEMS.values().forEach(i -> out.accept(i.get()));
                 out.accept(GLASS_ITEM.get());
                 out.accept(FLUTE_ITEM.get());

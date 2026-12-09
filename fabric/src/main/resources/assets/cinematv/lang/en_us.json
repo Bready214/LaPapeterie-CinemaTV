@@ -80,5 +80,19 @@
   "item.cinematv.subscription_card": "Subscription card",
   "item.cinematv.barman": "Barman",
   "item.cinematv.dancer": "Dancer",
-  "entity.cinematv.club_npc": "Club staff"
+  "entity.cinematv.club_npc": "Club staff",
+  "block.cinematv.tv": "Smart TV (stand)",
+  "block.cinematv.tv_wall": "Smart TV (wall-mounted)",
+  "block.cinematv.tv_small": "Small TV (stand)",
+  "block.cinematv.tv_small_wall": "Small TV (wall-mounted)",
+  "block.cinematv.tv_large": "Large TV (stand)",
+  "block.cinematv.tv_large_wall": "Large TV (wall-mounted)",
+  "block.cinematv.tv_flat": "Flat-screen TV (stand)",
+  "block.cinematv.tv_flat_wall": "Flat-screen TV (wall-mounted)",
+  "item.cinematv.remote": "TV Remote",
+  "block.cinematv.bar_counter_marble": "Bar counter (white marble)",
+  "block.cinematv.bar_counter_marble_black": "Bar counter (black marble)",
+  "block.cinematv.bar_counter_light": "Bar counter (light wood)",
+  "block.cinematv.bar_counter_industrial": "Bar counter (industrial)",
+  "block.cinematv.bar_counter_lounge": "Bar counter (velvet lounge)"
 }

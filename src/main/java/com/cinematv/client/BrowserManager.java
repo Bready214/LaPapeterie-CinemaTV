@@ -177,7 +177,7 @@ public final class BrowserManager {
             @Override
             public void onAudioStreamStarted(CefBrowser browser, CefAudioParameters params, int channels) {
                 AudioOut o = audioOut.computeIfAbsent(browser, b -> new AudioOut());
-                o.rate = params.sampleRate > 0 ? params.sampleRate : 48000;
+                o.rate = params != null && params.sampleRate > 0 ? params.sampleRate : 48000;
                 o.channels = Math.max(1, channels);
                 o.measureStart = 0;
                 o.rateChecked = false;
@@ -378,6 +378,7 @@ public final class BrowserManager {
                 e.browser.executeJavaScript(String.format(Locale.ROOT, CLEAN_JS, h.cleanVideo()), e.browser.getURL(), 0);
                 if (h instanceof ClubDeviceBlockEntity.DeckHost d) DeckLoop.apply(e.browser, d.booth(), d.index);
                 if (tick % 40 == 0) followUrl(e, h);
+                if (e.loadedUrl.startsWith("tvos:") && h instanceof ScreenBlockEntity s) TvOs.poll(e, s);
             }
         }
     }
@@ -454,6 +455,8 @@ public final class BrowserManager {
     }
 
     private static int[] resolution(BrowserHost h) {
+        // Vraie télé : toujours en 1920×1080, une vidéo Full HD s'affiche pixel pour pixel
+        if (h instanceof ScreenBlockEntity s && s.getBlockState().getBlock() instanceof com.cinematv.block.TvBlock) return new int[]{1920, 1080};
         int base = ClientConfig.RESOLUTION.get();
         double ratio = (double) h.aspectH() / h.aspectW();
         int w, rh;
@@ -471,7 +474,16 @@ public final class BrowserManager {
         byBrowser.remove(e.browser);
         audioOut.remove(e.browser);
         Minecraft.getInstance().getTextureManager().release(e.texture);
+        e.browser.setFocus(false);
         e.browser.close();
+        // Chromium qui se ferme rend le curseur de la souris visible : on la recapture si aucun menu n'est ouvert
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            if (mc.screen == null && mc.level != null && mc.isWindowActive()) {
+                mc.mouseHandler.releaseMouse();
+                mc.mouseHandler.grabMouse();
+            }
+        });
     }
 
     public void closeAll() {

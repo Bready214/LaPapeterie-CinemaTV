@@ -47,16 +47,24 @@ public class ScreenRenderer implements BlockEntityRenderer<ScreenBlockEntity> {
                 tex = texture(dj.decks[2]); // fenêtre VIDÉO (C) de la table
             }
         }
-        float front = -0.5f + 2 / 16f + 0.003f;
+        float front = -0.5f + 2 / 16f + 0.003f, y0 = 0;
+        com.cinematv.block.TvBlock tvb = be.getBlockState().getBlock() instanceof com.cinematv.block.TvBlock t ? t : null;
+        if (tvb != null) { // vraie télé : image calée dans la dalle du modèle 3D
+            w = tvb.screenW();
+            h = tvb.screenH();
+            y0 = tvb.screenY0();
+            front = tvb.frontZ();
+        }
         float x0 = -w / 2, x1 = w / 2;
 
         // Face avant
         VertexConsumer vc = buffers.getBuffer(RenderType.entitySolid(tex != null ? tex : OFF));
         int l = tex != null ? FULL_BRIGHT : light;
-        vertex(vc, m, n, x0, 0, front, 0, 1, l, 1);
-        vertex(vc, m, n, x1, 0, front, 1, 1, l, 1);
-        vertex(vc, m, n, x1, h, front, 1, 0, l, 1);
-        vertex(vc, m, n, x0, h, front, 0, 0, l, 1);
+        vertex(vc, m, n, x0, y0, front, 0, 1, l, 1);
+        vertex(vc, m, n, x1, y0, front, 1, 1, l, 1);
+        vertex(vc, m, n, x1, y0 + h, front, 1, 0, l, 1);
+        vertex(vc, m, n, x0, y0 + h, front, 0, 0, l, 1);
+        if (tvb != null) { pose.popPose(); return; } // le modèle a son propre dos
 
         // Dos noir (pour les grands écrans vus de derrière)
         float back = -0.5f - 0.003f;

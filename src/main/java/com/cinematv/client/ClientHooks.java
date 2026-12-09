@@ -17,8 +17,23 @@ public final class ClientHooks {
 
     /** Platine DJ : ouvre l'OS de l'écran le plus proche (≤ 32 blocs). */
     public static void openNearestScreen(BlockPos from) {
+        ScreenBlockEntity best = nearestScreen(from);
+        if (best != null) Minecraft.getInstance().setScreen(new TvOsScreen(best));
+    }
+
+    /** Télécommande liée à la télé en {@code pos}. */
+    public static void openRemote(long pos) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
+        if (mc.level.getBlockEntity(BlockPos.of(pos)) instanceof ScreenBlockEntity tv && tv.getBlockPos().distSqr(mc.player.blockPosition()) < 48 * 48)
+            mc.setScreen(new com.cinematv.client.gui.RemoteScreen(tv));
+        else
+            mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("Télé liée introuvable ou trop loin"), true);
+    }
+
+    private static ScreenBlockEntity nearestScreen(BlockPos from) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return null;
         ScreenBlockEntity best = null;
         double bestD = 32 * 32;
         int cx = from.getX() >> 4, cz = from.getZ() >> 4;
@@ -36,11 +51,9 @@ public final class ClientHooks {
                 }
             }
         }
-        if (best != null) {
-            mc.setScreen(new TvOsScreen(best));
-        } else {
+        if (best == null)
             mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("Aucun écran CinemaTV à moins de 32 blocs."), true);
-        }
+        return best;
     }
 
     public static void openMonitor(BlockPos pos) {

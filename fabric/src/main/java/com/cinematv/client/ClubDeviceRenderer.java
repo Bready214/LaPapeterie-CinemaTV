@@ -788,13 +788,31 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
 
         switch (kind) {
             case BAR_COUNTER -> {
-                float z = 0.375f + 0.003f;
-                Fx.quad(vc, m, -0.5f, 13.2f * px, z, 0.5f, 13.2f * px, z, 0.5f, 13.8f * px, z, -0.5f, 13.8f * px, z,
-                        r, g, b, level, level);                                          // bandeau sous le plateau
-                Fx.quad(vc, m, -0.5f, 1.2f * px, z, 0.5f, 1.2f * px, z, 0.5f, 1.7f * px, z, -0.5f, 1.7f * px, z,
-                        r, g, b, level, level);                                          // bandeau bas
-                Fx.quad(vc, m, -0.5f, 0.01f, z, 0.5f, 0.01f, z, 0.5f, 0.01f, 0.85f, -0.5f, 0.01f, 0.85f,
-                        r, g, b, 0.45f * level, 0f);                                     // reflet au sol
+                // Façades exposées selon l'angle (repère du modèle orienté nord, en px) : x0, z0, x1, z1, normale x, normale z
+                var st = be.getBlockState();
+                var shape = st.getBlock() instanceof com.cinematv.block.BarCounterBlock && !st.getValue(ClubDeviceBlock.HANGING)
+                        ? st.getValue(com.cinematv.block.BarCounterBlock.SHAPE) : net.minecraft.world.level.block.state.properties.StairsShape.STRAIGHT;
+                float[][] fronts = switch (shape) {
+                    case INNER_LEFT, INNER_RIGHT -> new float[][]{{0, 2, 14, 2, 0, -1}, {14, 2, 14, 16, 1, 0}};  // angle saillant
+                    case OUTER_LEFT, OUTER_RIGHT -> new float[][]{{14, 2, 16, 2, 0, -1}, {14, 0, 14, 2, 1, 0}};  // angle rentrant
+                    default -> new float[][]{{0, 2, 16, 2, 0, -1}};
+                };
+                boolean left = shape == net.minecraft.world.level.block.state.properties.StairsShape.INNER_LEFT
+                        || shape == net.minecraft.world.level.block.state.properties.StairsShape.OUTER_LEFT;
+                for (float[] f : fronts) {
+                    float x0 = left ? 16 - f[0] : f[0], x1 = left ? 16 - f[2] : f[2], nx = left ? -f[4] : f[4];
+                    // modèle -> rendu : la rotation de 180° du repère inverse x et z
+                    float ax = 0.5f - x0 * px, az = 0.5f - f[1] * px, bx = 0.5f - x1 * px, bz = 0.5f - f[3] * px;
+                    float ox = -nx * 0.003f, oz = -f[5] * 0.003f;
+                    ax += ox; bx += ox; az += oz; bz += oz;
+                    Fx.quad(vc, m, ax, 13.2f * px, az, bx, 13.2f * px, bz, bx, 13.8f * px, bz, ax, 13.8f * px, az,
+                            r, g, b, level, level);                                      // bandeau sous le plateau
+                    Fx.quad(vc, m, ax, 1.2f * px, az, bx, 1.2f * px, bz, bx, 1.7f * px, bz, ax, 1.7f * px, az,
+                            r, g, b, level, level);                                      // bandeau bas
+                    float rx = -nx * 0.47f, rz = -f[5] * 0.47f;
+                    Fx.quad(vc, m, ax, 0.01f, az, bx, 0.01f, bz, bx + rx, 0.01f, bz + rz, ax + rx, 0.01f, az + rz,
+                            r, g, b, 0.45f * level, 0f);                                 // reflet au sol
+                }
             }
             case BAR_SHELF, GLASS_SHELF -> {
                 float edge = 0.5f - 9 * px + 0.003f, back = 0.5f - 15 * px + 0.003f;
