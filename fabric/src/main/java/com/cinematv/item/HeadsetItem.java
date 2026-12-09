@@ -25,7 +25,28 @@ public class HeadsetItem extends Item implements Equipable {
     }
 
     public static boolean worn(LivingEntity e) {
-        return e.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof HeadsetItem;
+        return !stack(e).isEmpty();
+    }
+
+    /** Casque porté : sur la tête, ou dans le slot Trinkets « écouteur » (head/ecouteur). Vide sinon. */
+    public static net.minecraft.world.item.ItemStack stack(LivingEntity e) {
+        var head = e.getItemBySlot(EquipmentSlot.HEAD);
+        if (head.getItem() instanceof HeadsetItem) return head;
+        try {
+            Class<?> api = Class.forName("dev.emi.trinkets.api.TrinketsApi");
+            var comp = (java.util.Optional<?>) api.getMethod("getTrinketComponent", LivingEntity.class).invoke(null, e);
+            if (comp.isPresent()) {
+                var l = (java.util.List<?>) comp.get().getClass().getMethod("getEquipped", java.util.function.Predicate.class)
+                        .invoke(comp.get(), (java.util.function.Predicate<net.minecraft.world.item.ItemStack>) s -> s.getItem() instanceof HeadsetItem);
+                for (Object o : l) {
+                    var st = (net.minecraft.world.item.ItemStack) o.getClass().getMethod("getB").invoke(o);
+                    if (st.getItem() instanceof HeadsetItem) return st;
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            // Pas de Trinkets (Forge) : seulement la tête.
+        }
+        return net.minecraft.world.item.ItemStack.EMPTY;
     }
 
     @Override

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "cinematv:headset",
+    { "id": "minephone:airpods", "required": false }
+  ]
+}

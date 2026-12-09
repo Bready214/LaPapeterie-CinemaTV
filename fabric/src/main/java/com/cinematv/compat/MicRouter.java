@@ -97,8 +97,8 @@ public final class MicRouter {
     /** Table qui diffuse la voix : celle liée au micro tenu / à l'oreillette, ou la plus proche pour un pied de micro. */
     private static BlockPos target(ServerPlayer p) {
         if (MicrophoneItem.talking(p)) return MicLink.validBooth(p.getUseItem(), p.level());
-        var head = p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
-        if (head.getItem() instanceof com.cinematv.item.HeadsetItem) {
+        var head = com.cinematv.item.HeadsetItem.stack(p);
+        if (!head.isEmpty()) {
             BlockPos b = MicLink.validBooth(head, p.level());
             if (b != null) return b;
         }
