@@ -1,5 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>CinemaTV</title>
+<script>
+// Interface dessinée en 1920x1080 : mise à l'échelle et étirée au format réel de l'écran
+function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080),w=innerWidth/s+"px",h=innerHeight/s+"px";
+ document.documentElement.style.zoom=s;
+ [document.documentElement,document.body].forEach(function(e){if(e){e.style.width=w;e.style.height=h}})}
+fit();addEventListener("resize",fit);addEventListener("DOMContentLoaded",fit);
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1920px;height:1080px;overflow:hidden;background:#000;color:#fff;font-family:"Segoe UI",Arial,sans-serif}

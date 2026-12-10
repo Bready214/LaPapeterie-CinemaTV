@@ -85,8 +85,19 @@ public class ScreenBlock extends BaseEntityBlock {
     @SuppressWarnings("deprecation")
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) {
-            com.cinematv.Plat.client(() -> () -> com.cinematv.client.ClientHooks.openOs(pos));
+        // Écran OS et télés : pilotés uniquement avec une télécommande liée (clic droit avec elle pour la lier)
+        var stack = player.getItemInHand(hand);
+        if (player.isShiftKeyDown() && !(this instanceof TvBlock)) { // taille de l'écran OS (les télés ont une taille fixe)
+            if (level.isClientSide) com.cinematv.Plat.client(() -> () -> com.cinematv.client.ClientHooks.openSize(pos));
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (!level.isClientSide) {
+            if (stack.getItem() instanceof com.cinematv.item.RemoteItem) {
+                stack.getOrCreateTag().putLong(com.cinematv.item.RemoteItem.TAG, pos.asLong());
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal("📺 Télécommande liée à cet écran"), true);
+            } else {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal("Clic droit sur l'écran avec une télécommande pour la lier"), true);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -15,6 +15,14 @@ public class TvSettingsScreen extends Screen {
     private final ScreenBlockEntity be;
     private int w, h, volume;
 
+    /** Écran OS (sneak + clic droit) : seulement la taille, le reste passe par la télécommande. */
+    private boolean sizeOnly;
+
+    public TvSettingsScreen(Screen parent, ScreenBlockEntity be, boolean sizeOnly) {
+        this(parent, be);
+        this.sizeOnly = sizeOnly;
+    }
+
     public TvSettingsScreen(Screen parent, ScreenBlockEntity be) {
         super(Component.literal("Réglages"));
         this.parent = parent;
@@ -40,7 +48,7 @@ public class TvSettingsScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Format 16:9"), b -> h = Mth.clamp(Math.round(w * 9 / 16f), 1, ScreenBlockEntity.MAX_SIZE))
                 .bounds(cx - 100, y, 200, 20).build());
         y += 30;
-        addRenderableWidget(new AbstractSliderButton(cx - 100, y, 200, 20, Component.empty(), volume / 100.0) {
+        if (!sizeOnly) addRenderableWidget(new AbstractSliderButton(cx - 100, y, 200, 20, Component.empty(), volume / 100.0) {
             { updateMessage(); }
             @Override protected void updateMessage() { setMessage(Component.literal("Volume : " + (int) Math.round(value * 100) + " %")); }
             @Override protected void applyValue() { volume = (int) Math.round(value * 100); }

@@ -21,6 +21,13 @@ public final class ClientHooks {
         if (best != null) Minecraft.getInstance().setScreen(new TvOsScreen(best));
     }
 
+    /** Écran OS : réglage de la taille seulement (sneak + clic droit). */
+    public static void openSize(BlockPos pos) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && mc.level.getBlockEntity(pos) instanceof ScreenBlockEntity be)
+            mc.setScreen(new com.cinematv.client.gui.TvSettingsScreen(null, be, true));
+    }
+
     /** Télécommande liée à la télé en {@code pos}. */
     public static void openRemote(long pos) {
         Minecraft mc = Minecraft.getInstance();

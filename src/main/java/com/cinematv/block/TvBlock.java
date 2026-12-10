@@ -36,24 +36,6 @@ public class TvBlock extends ScreenBlock {
         return state.getValue(FACING).getAxis() == net.minecraft.core.Direction.Axis.Z ? STAND_NS : STAND_EW;
     }
 
-    /** Pas d'écran de menu : la télé se pilote uniquement avec une télécommande liée (clic droit avec elle). */
-    @Override
-    @SuppressWarnings("deprecation")
-    public net.minecraft.world.InteractionResult use(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
-                                                     net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand,
-                                                     net.minecraft.world.phys.BlockHitResult hit) {
-        var stack = player.getItemInHand(hand);
-        if (!level.isClientSide) {
-            if (stack.getItem() instanceof com.cinematv.item.RemoteItem) {
-                stack.getOrCreateTag().putLong(com.cinematv.item.RemoteItem.TAG, pos.asLong());
-                player.displayClientMessage(net.minecraft.network.chat.Component.literal("📺 Télécommande liée à cette télé"), true);
-            } else {
-                player.displayClientMessage(net.minecraft.network.chat.Component.literal("Clic droit sur la télé avec une télécommande pour la lier"), true);
-            }
-        }
-        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
-    }
-
     /** Zone de l'image dans le repère du rendu (x centré, y depuis le bas du bloc, z = face avant). */
     // Doit suivre tools/gen_tv.py (modèles 3D)
     private float bezel() { return flat ? 0.4f : 1f; }
